@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSA | From Knowledge, Skills and Attitudes to Competency</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: { fontFamily: { sans: ['Inter','sans-serif'], serif: ['Merriweather','serif'] } } }
+};
+</script>
+<style>
+@keyframes fadeInUp { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:translateY(0)} }
+.animate-fade-in { animation: fadeInUp 0.5s ease-out forwards; }
+.perspective { perspective: 1000px; }
+.transform-style-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+header, footer, button, [role="button"], .ui-decoration { -webkit-user-select: none; user-select: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+#ksa-toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 200; background: #004030; color: #D8C3A5; padding: 10px 18px; border-radius: 10px; font: 500 13px Inter, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; transition: opacity .25s; pointer-events: none; }
+#ksa-toast.show { opacity: 1; }
+</style>
+</head>
+<body class="bg-[#f4f4f4] dark:bg-[#121212] text-slate-800 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-[#004030] selection:text-white dark:selection:bg-[#D8C3A5] dark:selection:text-[#004030]">
+<script>
+(function(){
+  var ALLOWED = ['lolopodcast.github.io','localhost','127.0.0.1'];
+  var REDIRECT = 'https://www.ibs.ncnu.edu.tw/index.php/faculty/tenured-professor/299-smlo';
+  if (!ALLOWED.some(function(d){ return location.hostname === d || location.hostname.endsWith('.'+d); })) {
+    document.body.innerHTML = '<div style="text-align:center;padding:60px;font-family:sans-serif"><h1>Access Denied</h1><p>This resource is not authorised on this domain.</p></div>';
+    window.__KSA_BLOCKED__ = true;
+    setTimeout(function(){ location.href = REDIRECT; }, 3000);
+    return;
+  }
+  if (window.self !== window.top) {
+    try { window.top.location.href = window.self.location.href; }
+    catch(e) { document.body.innerHTML = '<div style="text-align:center;padding:60px"><h1>Frame Blocked</h1><p>This content cannot be embedded.</p></div>'; window.__KSA_BLOCKED__ = true; }
+  }
+})();
+var COPYRIGHT_MSG = 'Intellectual Property of Prof. Shihmin Lo';
+function showCopyrightToast(){
+  var el = document.getElementById('ksa-toast');
+  if (!el) { el = document.createElement('div'); el.id = 'ksa-toast'; document.body.appendChild(el); }
+  el.textContent = COPYRIGHT_MSG;
+  el.classList.add('show');
+  clearTimeout(window.__ksaToastT);
+  window.__ksaToastT = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+document.addEventListener('contextmenu', function(e){
+  var sel = window.getSelection().toString().trim();
+  if (sel.length > 0) return true;
+  e.preventDefault(); showCopyrightToast();
+});
+document.addEventListener('keydown', function(e){
+  var k = (e.key || '').toLowerCase();
+  if (e.key === 'F12') { e.preventDefault(); showCopyrightToast(); return; }
+  if (e.ctrlKey && k === 'u') { e.preventDefault(); showCopyrightToast(); return; }
+  if (e.ctrlKey && e.shiftKey && ['i','j','c'].indexOf(k) >= 0) { e.preventDefault(); showCopyrightToast(); return; }
+});
+document.addEventListener('dragstart', function(e){
+  if (e.target.tagName === 'IMG' || (e.target.closest && e.target.closest('svg'))) e.preventDefault();
+});
+</script>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+if (window.__KSA_BLOCKED__) { throw new Error('blocked'); }
+
+const _SALT = 'KSA2026';
+const _e = (s, n) => { const p = s + ':' + n; let r = ''; for (let i = 0; i < p.length; i++) r += String.fromCharCode(p.charCodeAt(i) ^ ((i + 7) * 3 & 0xFF)); return btoa(r); };
+const _d = (token) => { const decoded = atob(token); let r = ''; for (let i = 0; i < decoded.length; i++) r += String.fromCharCode(decoded.charCodeAt(i) ^ ((i + 7) * 3 & 0xFF)); return parseInt(r.split(':')[1], 10); };
+const _A0 = _e(_SALT, 0), _A1 = _e(_SALT, 1), _A2 = _e(_SALT, 2), _A3 = _e(_SALT, 3);
+
+const sanitizeStudentId = (v) => v.replace(/[^0-9]/g, '').slice(0, 12);
+const sanitizeName = (v) => v.replace(/[<>"'&\\]/g, '').slice(0, 50);
+const sanitizeDept = (v) => v.replace(/[<>"'&\\]/g, '').slice(0, 20);
+
+const NUM_LEARN = 6;
+const TOTAL = 1 + NUM_LEARN + 3;
+const IDX_LAB = NUM_LEARN + 1;
+const IDX_RES = NUM_LEARN + 2;
+const IDX_ANA = NUM_LEARN + 3;
+const APP_VER = '2026.11.27';
+
+const dict = {
+ "zh": {
+  "brand": "KSA",
+  "title": "從知識、技能與態度到素養與職能",
+  "subtitle": "課程設計、人才培育與成效評估的整合架構",
+  "nav_modules": "單元目錄",
+  "nav_prev": "← 上一單元",
+  "nav_next": "下一單元 →",
+  "nav_home": "首頁",
+  "key_terms": "關鍵專有名詞",
+  "flip_prompt": "點擊翻轉",
+  "flip_status": "已讀 {read} / 已顯示 {shown} / 總計 {total}",
+  "flip_next": "下一組",
+  "flip_retry": "重新開始",
+  "audio_read": "語音導覽",
+  "audio_stop": "停止",
+  "quiz_title": "模組知識檢定",
+  "quiz_status": "答對 {correct} / 已答 {answered} / 總計 {total}",
+  "quiz_next": "下一組",
+  "quiz_retry": "重新測驗",
+  "submit": "提交答案",
+  "score": "得分",
+  "correct": "正確",
+  "incorrect": "錯誤",
+  "explanation": "解析",
+  "colon": "：",
+  "overview_label": "Overview 概述",
+  "highlights_label": "Highlights 重點",
+  "deep_dive_label": "Deep Dive 深入解析",
+  "figure_label": "Figure 圖解",
+  "wrapup_label": "Wrap-up 總結",
+  "toast_copyright": "Intellectual Property of Prof. Shihmin Lo",
+  "analytics_title": "學習歷程分析",
+  "analytics_desc": "檢視您在各模組的停留時間、互動點擊、學習卡使用與測驗表現，找出需要複習的單元，並匯出學習歷程。",
+  "analytics_form_title": "基本資料（匯出前必填）",
+  "analytics_group": "組別",
+  "analytics_group_select": "請選擇",
+  "analytics_dept": "系級",
+  "analytics_dept_ph": "例：IBS3",
+  "analytics_id": "學號",
+  "analytics_id_ph": "例：113212599",
+  "analytics_name_en": "英文姓名",
+  "analytics_name_en_ph": "例：Shihmin Lo",
+  "analytics_name_zh": "中文姓名",
+  "analytics_name_zh_ph": "例：王阿吉",
+  "analytics_export_csv": "匯出 CSV 歷程記錄",
+  "analytics_fill_required": "請填寫完整資訊以解鎖匯出",
+  "analytics_refresh_prompt": "網頁已更新，是否刷新紀錄儲存？",
+  "analytics_total_time": "總學習時間",
+  "analytics_total_clicks": "總互動點擊",
+  "analytics_overall_acc": "總體測驗答對率",
+  "analytics_card_usage": "學習卡使用率",
+  "analytics_module": "模組",
+  "analytics_time": "停留時間",
+  "analytics_clicks": "點擊次數",
+  "analytics_acc": "答對率",
+  "analytics_correct_ans_total": "答對 / 已填答 / 總題數",
+  "analytics_cards_read_total": "已讀 / 總卡數",
+  "analytics_no_data": "尚未測驗",
+  "analytics_sec": "秒",
+  "analytics_times": "次",
+  "analytics_progress_title": "整體學習進度",
+  "analytics_progress_visited": "已瀏覽",
+  "analytics_progress_not_visited": "未瀏覽",
+  "analytics_progress_quiz_done": "已測驗",
+  "analytics_wp_title": "弱點分析與複習建議",
+  "analytics_wp_incorrect": "答錯題目：",
+  "analytics_wp_goto": "→ 前往複習此模組",
+  "analytics_wp_allpass": "所有已測驗模組答對率均達 75% 以上，表現優異！",
+  "analytics_wp_none": "完成任一模組測驗後，這裡會列出需要複習的單元。",
+  "analytics_wp_saved": "💾 學習歷程已自動儲存於本機瀏覽器",
+  "analytics_wp_clear": "🗑 清除歷程",
+  "analytics_wp_clear_confirm": "確定要清除所有學習歷程資料嗎？此操作無法復原。",
+  "analytics_wp_tts_intro": "以下是您的弱點分析。",
+  "analytics_wp_tts_module": "模組：{name}，答對率 {acc}%，建議複習。",
+  "analytics_wp_tts_allpass": "恭喜！所有已測驗模組答對率均達 75% 以上。",
+  "analytics_detail_title": "各模組明細",
+  "group_options": [
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "G10",
+   "G11",
+   "G12",
+   "Others"
+  ],
+  "m0_nav": "0. 執行概要",
+  "m0_title": "執行概要",
+  "m0_intro": "本單元以知識（Knowledge）、技能（Skills）與態度（Attitudes）為起點，說明這些構成要素如何在特定情境與任務中整合運用，形成教育場域的素養與工作場域的職能。我們以 Competency = f(K, S, A｜情境, 任務) 表示這種整合關係：素養不是各項要素的加總，而是在情境中完成任務的表現。接著，本單元以方案邏輯模型串起投入、活動、直接產出與成果，說明課程或培訓如何從設計走到修正；再依成果導向教育與建構性對齊，拆解從界定目標到回饋修正的六個操作步驟。最後，本單元區分形成性與總結性評量，建立從預期學習成果到介入效果的判讀階梯，並示範如何提出「創新教學 → 自主學習 → 學習表現」的研究假說、配置蒐證工具，以及避免共同方法變異。完成本單元後，您應能為自己的課程或研究，設計一套目標、活動、評量與證據相互對齊的架構。",
+  "m0_why": "為什麼這套架構重要？",
+  "m0_why_desc": "許多課程與培訓把完成的報告當成成效，把學生自評當成學習成果，或把前後測差異直接歸因於教學。這套架構把「做了什麼」「做到多好」「改變多少」與「多少可歸因於介入」分開處理，讓研究生在設計研究時，能先釐清構念、蒐證時點與因果推論的條件，再決定採用哪些工具與研究設計。",
+  "m0_modules": [
+   {
+    "num": "01",
+    "title": "構成要素：K、S、A 與個人屬性",
+    "desc": "素養是情境中對要素的整合運用"
+   },
+   {
+    "num": "02",
+    "title": "素養與職能",
+    "desc": "DeSeCo、冰山模型與 KSAO"
+   },
+   {
+    "num": "03",
+    "title": "方案邏輯模型與評估用語",
+    "desc": "投入、活動、產出、成果與五個評估用語"
+   },
+   {
+    "num": "04",
+    "title": "從設計到修正的操作流程",
+    "desc": "成果導向、建構性對齊與六步驟"
+   },
+   {
+    "num": "05",
+    "title": "評量用途與成果判讀",
+    "desc": "形成性、總結性與研究變項的角色"
+   },
+   {
+    "num": "06",
+    "title": "研究假說、工具與蒐證計畫",
+    "desc": "H1–H3、測量工具與共同方法變異"
+   }
+  ],
+  "m0_stats": [
+   {
+    "val": "6",
+    "label": "學習模組"
+   },
+   {
+    "val": "4",
+    "label": "互動實驗"
+   },
+   {
+    "val": "3",
+    "label": "研究假說"
+   },
+   {
+    "val": "24",
+    "label": "預試問項"
+   }
+  ],
+  "m0_start": "開始學習 →",
+  "m0_formula_note": "整合運用，而非加總",
+  "mlab_nav": "7. 互動實驗室",
+  "mlab_title": "互動實驗室",
+  "mlab_desc": "用四個練習檢驗您能否把架構用在具體情境：分類構成要素、建構邏輯模型、辨識變項角色，以及配置蒐證來源並檢查共同方法變異。",
+  "mlab_labs": [
+   {
+    "title": "實驗一：構成要素分類",
+    "desc": "把每個描述歸入知識、技能、態度或基礎能力與其他特徵。"
+   },
+   {
+    "title": "實驗二：邏輯模型建構器",
+    "desc": "把一門研究方法課的項目放入邏輯模型的正確環節。"
+   },
+   {
+    "title": "實驗三：變項角色辨識",
+    "desc": "判斷每個情境中的變項是介入、調節、中介、混淆或共同情境。"
+   },
+   {
+    "title": "實驗四：蒐證計畫與 CMV 檢核",
+    "desc": "為 H1–H3 的每條路徑兩端選擇證據來源，檢查是否至少一端為非自陳證據。"
+   }
+  ],
+  "lab_check": "檢查答案",
+  "lab_reset": "重設",
+  "lab_score": "答對 {c} / {n}",
+  "mres_nav": "8. 外部學習資源",
+  "mres_title": "外部學習資源",
+  "mres_desc": "以下為本單元引用的主要原始文獻與官方資源，均以英文期刊論文與國際組織文件為主。",
+  "mres_groups": [
+   {
+    "title": "素養與職能",
+    "links": [
+     {
+      "label": "OECD DeSeCo 摘要（2005）",
+      "url": "https://www.deseco.ch/bfs/deseco/en/index/02.parsys.43469.downloadList.2296.DownloadFile.tmp/2005.dskcexecutivesummary.en.pdf",
+      "desc": "素養是在情境中動員資源以因應複雜要求"
+     },
+     {
+      "label": "歐盟關鍵素養建議書（2018）",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018H0604(01)",
+      "desc": "素養是知識、技能與態度的組合"
+     },
+     {
+      "label": "O*NET 內容模型",
+      "url": "https://www.onetcenter.org/content.html",
+      "desc": "基礎能力與興趣、工作價值、工作風格同列為工作者特徵"
+     },
+     {
+      "label": "Campion et al.（2011）",
+      "url": "https://doi.org/10.1111/j.1744-6570.2010.01207.x",
+      "desc": "職能模型的最佳實務，Personnel Psychology"
+     }
+    ]
+   },
+   {
+    "title": "方案評估與效果推論",
+    "links": [
+     {
+      "label": "CDC 方案評估指引：描述方案",
+      "url": "https://www.cdc.gov/evaluation/php/evaluation-framework-action-guide/step-2-describe-the-program.html",
+      "desc": "邏輯模型的投入、活動、產出與成果"
+     },
+     {
+      "label": "What Works Clearinghouse 手冊 5.0",
+      "url": "https://ies.ed.gov/ncee/wwc/Handbooks",
+      "desc": "研究設計與效果量的報告標準"
+     },
+     {
+      "label": "Simpson（2017）",
+      "url": "https://doi.org/10.1080/02680939.2017.1280183",
+      "desc": "比較與合併標準化效果量的方法論問題"
+     },
+     {
+      "label": "Imai et al.（2010）",
+      "url": "https://doi.org/10.1037/a0020761",
+      "desc": "因果中介分析的一般方法"
+     }
+    ]
+   },
+   {
+    "title": "測量工具與規準",
+    "links": [
+     {
+      "label": "Teaching Practices Inventory",
+      "url": "https://doi.org/10.1187/cbe.14-02-0023",
+      "desc": "教師記錄教學做法的檢核表"
+     },
+     {
+      "label": "COPUS",
+      "url": "https://doi.org/10.1187/cbe.13-08-0154",
+      "desc": "大學 STEM 課堂觀察規程"
+     },
+     {
+      "label": "SDLI（Cheng et al., 2010）",
+      "url": "https://doi.org/10.1016/j.ijnurstu.2010.02.002",
+      "desc": "自主學習能力自評工具，20 題四構面"
+     },
+     {
+      "label": "MSLQ 手冊",
+      "url": "https://eric.ed.gov/?id=ED338122",
+      "desc": "學習動機與策略問卷，可選用分量表"
+     },
+     {
+      "label": "AAC&U VALUE 規準",
+      "url": "https://assessment.ucdavis.edu/aacu-value-rubrics",
+      "desc": "編製評分規準的參考"
+     }
+    ]
+   },
+   {
+    "title": "自主學習與方法學",
+    "links": [
+     {
+      "label": "Jansen et al.（2019）",
+      "url": "https://doi.org/10.1016/j.edurev.2019.100292",
+      "desc": "SRL 部分中介介入與學習成就的關係"
+     },
+     {
+      "label": "Loyens et al.（2008）",
+      "url": "https://doi.org/10.1007/s10648-008-9082-7",
+      "desc": "問題導向學習中的 SDL 與 SRL"
+     },
+     {
+      "label": "Podsakoff et al.（2003）",
+      "url": "https://doi.org/10.1037/0021-9010.88.5.879",
+      "desc": "共同方法變異的來源與補救措施"
+     },
+     {
+      "label": "Biggs（1996）",
+      "url": "https://doi.org/10.1007/BF00138871",
+      "desc": "以建構性對齊改善教學"
+     }
+    ]
+   }
+  ],
+  "mana_nav": "9. 學習歷程分析",
+  "date": "Version 2026.11.27",
+  "copyright": "For Educational Use Only",
+  "architect_label": "Architect:",
+  "architect_name": "Prof. Shihmin Lo",
+  "architect_url": "https://www.ibs.ncnu.edu.tw/index.php/faculty/tenured-professor/299-smlo",
+  "m1_nav": "1. 構成要素",
+  "m1_title": "構成要素：K、S、A 與個人屬性",
+  "m1_overview": "素養與職能不是單一能力，而是在情境中整合多項構成要素的表現。本模組界定知識、技能與態度，並說明 A 在教育與職能文獻中的兩種界定，以及基礎能力與素養的分界。",
+  "m1_highlights": [
+   "Competency = f(K, S, A｜情境, 任務)",
+   "知識 Knowledge",
+   "技能 Skills",
+   "態度 Attitudes",
+   "個人屬性 Attributes",
+   "KSAO"
+  ],
+  "m1_wrapup": "本模組建立全架構的起點：素養與職能是在情境中整合運用構成要素的表現，而非要素的加總。知識、技能與態度分別回答「知道什麼」「能做到什麼」與「傾向如何評價與行動」。論及職能時，A 可擴充為個人屬性，納入基礎能力與其他特徵。設計課程或研究時，應先確認哪些要素是可培養的學習目標，哪些是應控制或檢驗的投入條件。",
+  "m1_p1": "本架構以 Competency = f(K, S, A｜情境, 任務) 表示素養與職能：在特定情境中完成特定任務時，對各項構成要素的整合運用。這個函數不是加法。同樣的知識與技能，在不同情境、面對不同任務限制時，可能產生截然不同的表現，因此評量時必須同時指明情境與任務。",
+  "m1_p2": "知識是能理解、提取與運用的事實、概念、程序及後設認知知識；技能是經練習習得、能依任務標準熟練執行的程序或行動；態度是對特定對象或行動的評價與傾向。知道步驟屬於程序性知識，能依標準做到才屬於技能。",
+  "m1_p3": "A 有兩種常見界定。教育與政策文獻多取 Attitudes，例如歐盟 2018 年關鍵素養建議書與臺灣十二年國教總綱。職務分析與職能文獻則常採較廣的 Attributes，即態度與價值、基礎能力（abilities）與其他個人特徵的組合，對應 KSAO 中的 A 與 O；O*NET 就把基礎能力與職業興趣、工作價值、工作風格同列為工作者特徵。",
+  "m1_p4": "基礎能力指相對持久、影響多種任務表現的個人屬性，例如推理或空間視覺化，它與技能習得的速度及可達到的水準有關（Fleishman, 1972）。區分素養與其構成要素的判準，是有沒有指明情境與任務，而不是持久與否。課程通常以知識、技能與態度為學習目標；基礎能力與其他特徵在一學期內較難改變，宜作為投入，或研究中的調節、混淆因素。",
+  "m1_terms": [
+   {
+    "front": "構成要素",
+    "back": "素養或職能所整合運用的知識、技能與態度（或個人屬性）"
+   },
+   {
+    "front": "程序性知識 vs. 技能",
+    "back": "知道步驟屬程序性知識；能依任務標準熟練做到才屬技能"
+   },
+   {
+    "front": "態度",
+    "back": "對特定對象或行動的評價與傾向，影響判斷與行動選擇；需跨情境佐證"
+   },
+   {
+    "front": "個人屬性",
+    "back": "Attributes ＝ f（態度, 基礎能力, 其他特徵），職能文獻中 A 的較廣界定"
+   },
+   {
+    "front": "基礎能力",
+    "back": "相對持久、影響多種任務表現的個人屬性，關係到技能習得的速度與上限"
+   },
+   {
+    "front": "KSAO",
+    "back": "Knowledge、Skills、Abilities、Other characteristics，職務分析常用的個人條件分類"
+   }
+  ],
+  "m1_q": [
+   {
+    "q": "依本架構，素養與職能最適切的描述是？",
+    "opts": [
+     "構成要素的加總",
+     "在特定情境與任務中對構成要素的整合運用",
+     "個人相對持久的基礎能力",
+     "學生自評的學習成果"
+    ],
+    "ans": _A1,
+    "exp": "公式 f(K, S, A｜情境, 任務) 強調整合與情境，而非加總。"
+   },
+   {
+    "q": "學生能背出迴歸分析的步驟，但無法依標準完成一份分析，這表示他具備？",
+    "opts": [
+     "相應的技能",
+     "程序性知識，但尚未具備相應技能",
+     "穩定的態度",
+     "較低的基礎能力"
+    ],
+    "ans": _A1,
+    "exp": "知道步驟是程序性知識；能依標準做到才是技能。"
+   },
+   {
+    "q": "職能文獻中的 Attributes 包含哪些？",
+    "opts": [
+     "只有態度",
+     "知識與技能",
+     "態度與價值、基礎能力及其他個人特徵",
+     "學習成果與績效"
+    ],
+    "ans": _A2,
+    "exp": "Attributes ＝ f（態度, 基礎能力, 其他特徵），對應 KSAO 中的 A 與 O。"
+   },
+   {
+    "q": "區分「素養或職能」與「構成要素」的判準是什麼？",
+    "opts": [
+     "是否持久",
+     "是否指明情境與任務",
+     "是否可以自評",
+     "是否屬於認知領域"
+    ],
+    "ans": _A1,
+    "exp": "一項屬性即使持久，只要未連結到特定情境中的任務表現，仍屬構成要素。"
+   },
+   {
+    "q": "在一學期的課程研究中，學生的基礎能力較適合作為什麼？",
+    "opts": [
+     "主要學習目標",
+     "投入條件，或調節、混淆因素",
+     "直接產出",
+     "介入本身"
+    ],
+    "ans": _A1,
+    "exp": "基礎能力在短期內較難改變，宜作為投入或在研究中加以控制、檢驗。"
+   },
+   {
+    "q": "要推論學生具有穩定的態度，最需要什麼？",
+    "opts": [
+     "一次課堂發言",
+     "跨情境的行為與反思紀錄相互佐證",
+     "期末筆試分數",
+     "教師的整體印象"
+    ],
+    "ans": _A1,
+    "exp": "單次行為只能描述當下表現，穩定態度需要跨情境佐證。"
+   }
+  ],
+  "m2_nav": "2. 素養與職能",
+  "m2_title": "素養與職能",
+  "m2_overview": "教育場域的素養與工作場域的職能，都以情境任務觀察個體如何整合構成要素。本模組比較兩者的目的、定義依據與表現證據，並介紹 DeSeCo、冰山模型與職能文獻的術語問題。",
+  "m2_highlights": [
+   "DeSeCo",
+   "核心素養",
+   "職能",
+   "冰山模型",
+   "職務分析",
+   "McClelland（1973）"
+  ],
+  "m2_wrapup": "素養與職能共享同一個邏輯：在情境任務中觀察個體如何整合構成要素、作出判斷並採取行動。兩者的差別在定義依據與解讀範圍：素養推論學習者在評量所涵蓋任務中的表現，職能推論個體在特定角色中的勝任程度。研究生引用這兩類文獻時，應先統一術語，並以具體任務與行為證據支持判斷，而不是只依特質或自評下結論。",
+  "m2_p1": "素養與職能的共通設計原則是：先界定情境與可接受的表現，再決定要培養哪些構成要素、蒐集哪些證據。兩者的差別在起點：素養以課程目標、學科或專業要求與生活情境為依據，職能則以職務分析、關鍵工作任務與績效標準為依據。",
+  "m2_p2": "OECD 推動的 DeSeCo 計畫指出，素養不只是知識與技能，而是在特定情境中動員心理社會資源，以因應複雜要求。本架構將這些資源改稱構成要素，以強調整合，而非從存量中調用。",
+  "m2_p3": "職能研究可追溯到 McClelland（1973）主張以職能而非智力測驗預測工作表現。Spencer 與 Spencer（1993）的冰山模型把知識與技能放在水面上，把自我概念、特質與動機放在水面下，說明不同特徵在可觀察程度上的差異。愈深層的特徵愈難直接觀察，評量也就愈需要具體任務與行為證據支持。",
+  "m2_p4": "引用職能文獻時要留意術語不一致：職能模型常把個別 KSAO 或其組合直接稱為職能（Campion et al., 2011），competence 與 competency 的用法也不統一（Le Deist & Winterton, 2005）。中文「能力」同時被用來指技能、基礎能力或整體素養，研究寫作時應標示英文，以免讀者誤解。",
+  "m2_terms": [
+   {
+    "front": "DeSeCo",
+    "back": "OECD「素養的界定與選擇」計畫：在情境中動員資源以因應複雜要求"
+   },
+   {
+    "front": "核心素養",
+    "back": "十二年國教以知識、能力與態度的整合界定；官方英譯為 core competencies"
+   },
+   {
+    "front": "職能",
+    "back": "依職務條件與標準，推論個體在特定角色中的勝任程度"
+   },
+   {
+    "front": "冰山模型",
+    "back": "知識與技能在水面上；自我概念、特質與動機在水面下（Spencer & Spencer, 1993）"
+   },
+   {
+    "front": "職務分析",
+    "back": "找出關鍵工作任務、責任與績效標準，作為職能定義的依據"
+   },
+   {
+    "front": "解讀範圍",
+    "back": "評量結果只能推論到其涵蓋的任務與情境"
+   }
+  ],
+  "m2_q": [
+   {
+    "q": "素養與職能共通的設計原則是什麼？",
+    "opts": [
+     "先選定量表，再設計任務",
+     "先界定情境與可接受的表現，再決定要培養的要素與蒐集的證據",
+     "先蒐集學生自評",
+     "先決定給分方式"
+    ],
+    "ans": _A1,
+    "exp": "兩者都從情境與表現出發，再回推要素與證據。"
+   },
+   {
+    "q": "職能的定義依據主要來自哪裡？",
+    "opts": [
+     "課程目標與生活情境",
+     "職務分析、關鍵工作任務與績效標準",
+     "學生興趣調查",
+     "教科書目錄"
+    ],
+    "ans": _A1,
+    "exp": "職能從工作要求出發；素養則從課程目標與生活情境出發。"
+   },
+   {
+    "q": "DeSeCo 如何描述素養？",
+    "opts": [
+     "知識與技能的總和",
+     "在特定情境中動員資源，以因應複雜要求",
+     "智力測驗分數",
+     "學科成績的平均"
+    ],
+    "ans": _A1,
+    "exp": "DeSeCo 強調素養不只是知識與技能，而是情境中的動員。"
+   },
+   {
+    "q": "冰山模型中，位於水面下、較難直接觀察的是什麼？",
+    "opts": [
+     "知識",
+     "技能",
+     "自我概念、特質與動機",
+     "工作樣本"
+    ],
+    "ans": _A2,
+    "exp": "愈深層的特徵愈難觀察，評量愈需要任務與行為證據。"
+   },
+   {
+    "q": "McClelland（1973）的核心主張是什麼？",
+    "opts": [
+     "以智力測驗預測工作表現",
+     "以職能而非智力測驗預測工作表現",
+     "只以學歷篩選人才",
+     "以人格測驗取代面試"
+    ],
+    "ans": _A1,
+    "exp": "其論文題名即為 Testing for competence rather than for intelligence。"
+   },
+   {
+    "q": "引用職能文獻時須特別留意什麼？",
+    "opts": [
+     "所有文獻的定義一致",
+     "competence 與 competency 用法不一，且常把 KSAO 直接稱為職能",
+     "職能只包含知識",
+     "素養一詞只用於企業"
+    ],
+    "ans": _A1,
+    "exp": "Campion et al.（2011）與 Le Deist & Winterton（2005）都指出術語不一致的問題。"
+   }
+  ],
+  "m3_nav": "3. 方案邏輯",
+  "m3_title": "方案邏輯模型與評估用語",
+  "m3_overview": "方案邏輯模型描述課程或培訓如何從投入、活動走到產出與成果。本模組也區分直接產出、表現、成果、成效與介入效果這五個常被混用的評估用語。",
+  "m3_highlights": [
+   "投入 Inputs",
+   "活動 Activities",
+   "直接產出 Outputs",
+   "近期／中期／長期成果",
+   "假設前提 Assumptions",
+   "外部因素 External factors"
+  ],
+  "m3_wrapup": "邏輯模型讓課程設計者看清每個環節該蒐集什麼證據：投入看條件，活動看實施，產出看交付，成果看改變。區分五個評估用語，可以避免把繳交率當成學習成果、把目標達成當成介入效果。研究生撰寫研究計畫時，應明確說明每項指標屬於哪一個環節，並列出可能影響判讀的假設前提與外部因素。",
+  "m3_p1": "本架構以「投入 → 過程／活動 → 直接產出 → 成果」呈現設計邏輯。投入包括學生先備的知識、技能與態度，以及教師、教材與時間；活動包括案例研討、專題實作與同儕回饋；直接產出是完成的任務與報告；成果則分為近期、中期與長期，大致對應 Kirkpatrick 的學習、行為與結果層次。",
+  "m3_p2": "邏輯模型標示的是預期關係與蒐證位置，不等於因果證明。中介機制與介入效果，必須另行提出假說，並以研究設計檢驗。",
+  "m3_p3": "邏輯模型還應列出假設前提與外部因素。假設前提例如學生具備先備條件、任務能引發目標行為、評分規準能區辨表現水準；若前提不成立，成果落差未必代表教學設計失效。外部因素例如同期修習的其他課程、學期中的事件或政策調整，是判讀介入效果時必須排除的同時因素。",
+  "m3_p4": "五個評估用語各問不同的問題：直接產出問「交付了什麼」；表現問「在任務中做到多好」；成果問「出現哪些改變」；成效問「達成目標多少」；介入效果問「相較於比較條件，有多少差異可歸因於介入」。完成的報告是直接產出，依規準評定的分析品質才是表現。",
+  "m3_terms": [
+   {
+    "front": "方案邏輯模型",
+    "back": "描述方案如何運用投入、執行活動、產生產出並帶來成果"
+   },
+   {
+    "front": "直接產出",
+    "back": "活動完成或交付了什麼，例如完成的專題報告"
+   },
+   {
+    "front": "表現",
+    "back": "學習者在具體任務中做到什麼程度，例如依規準評定的分析品質"
+   },
+   {
+    "front": "成效",
+    "back": "教學或培訓在多大程度上達成預期目標"
+   },
+   {
+    "front": "介入效果",
+    "back": "相較於適當的比較條件，有多少差異可歸因於介入"
+   },
+   {
+    "front": "假設前提",
+    "back": "支撐邏輯成立的條件；不成立時，成果落差未必代表設計失效"
+   }
+  ],
+  "m3_q": [
+   {
+    "q": "學生繳交了期末專題報告，這最直接屬於什麼？",
+    "opts": [
+     "直接產出",
+     "介入效果",
+     "長期成果",
+     "成效"
+    ],
+    "ans": _A0,
+    "exp": "完成並交付的報告是直接產出；其品質才是表現。"
+   },
+   {
+    "q": "依評分規準評定的分析品質屬於什麼？",
+    "opts": [
+     "投入",
+     "表現",
+     "外部因素",
+     "假設前提"
+    ],
+    "ans": _A1,
+    "exp": "表現問的是在具體任務中做到什麼程度。"
+   },
+   {
+    "q": "「相較於比較條件，有多少差異可歸因於教學」問的是什麼？",
+    "opts": [
+     "成效",
+     "直接產出",
+     "介入效果",
+     "表現"
+    ],
+    "ans": _A2,
+    "exp": "介入效果是因果問題，需要比較條件與研究設計。"
+   },
+   {
+    "q": "同一學期學校改變了選課政策，影響成果判讀，這屬於什麼？",
+    "opts": [
+     "假設前提",
+     "外部因素",
+     "投入",
+     "活動"
+    ],
+    "ans": _A1,
+    "exp": "外部因素是方案無法掌控、卻可能影響成果的同時因素。"
+   },
+   {
+    "q": "工作應用與行為維持，對應邏輯模型的哪一層？",
+    "opts": [
+     "近期成果",
+     "中期成果",
+     "直接產出",
+     "投入"
+    ],
+    "ans": _A1,
+    "exp": "中期成果對應 Kirkpatrick 第 3 層（行為）。"
+   },
+   {
+    "q": "關於邏輯模型，下列何者正確？",
+    "opts": [
+     "它本身就能證明因果",
+     "它標示預期關係與蒐證位置，中介與效果須另以研究設計檢驗",
+     "它不需要列出假設前提",
+     "它只適用於企業培訓"
+    ],
+    "ans": _A1,
+    "exp": "邏輯模型是設計與蒐證的地圖，不是因果證據。"
+   }
+  ],
+  "m4_nav": "4. 操作流程",
+  "m4_title": "從設計到修正的操作流程",
+  "m4_overview": "成果導向教育以預期表現為起點，建構性對齊要求成果、活動與評量相互配合。本模組把兩者落實為六個操作步驟，並說明兩條修正回路。",
+  "m4_highlights": [
+   "成果導向教育 OBE",
+   "建構性對齊",
+   "評分規準 Rubric",
+   "Kolb 經驗學習循環",
+   "真實性評量",
+   "回饋迴路"
+  ],
+  "m4_wrapup": "六個步驟把「先想清楚要什麼證據」放在教學活動之前，並以兩條回路確保持續改進：小回路在步驟 3 內以形成性回饋讓學生修訂再試，大回路在步驟 5 依表現落差回頭調整任務、規準或目標。研究生若以課程作為研究場域，可以用這六個步驟檢查研究設計是否與教學設計對齊。",
+  "m4_p1": "六個步驟依序為：1 界定任務與目標；2a 設計任務與規準；2b 規劃蒐證與比較；3 安排練習與回饋；4 蒐證與判讀；5 回饋與修正。步驟 1 從課程或職務需求選出關鍵情境，寫明對象、情境、行動與達標條件，產出可觀察的預期成果。",
+  "m4_p2": "先規劃所需證據，再設計教學活動，這是成果導向教育（Spady, 1994）與建構性對齊（Biggs, 1996）的共同精神。",
+  "m4_p3": "步驟 2a 規劃表現任務、評分規準與達標門檻，多人評分時以同一批範例作品校準尺度；步驟 2b 寫明何時用證據調整學習、何時判定達標，需要比較變化時先規劃可比較的前後測。步驟 3 先提供概念講解或分項技能練習，再安排具代表性的真實或模擬任務，並依 Kolb（1984）具體經驗、反思觀察、抽象概念化、主動實驗的循環組織練習。",
+  "m4_p4": "步驟 4 依目的判讀期末表現、前後測變化與延後的新情境表現；步驟 5 依表現落差檢查先備條件、活動與目標的對齊、評分一致性、假設前提及應用機會，再回到步驟 1 或 2a。任務應保留目標場域的關鍵判斷、限制與責任，因此經妥善設計的模擬案例也能支持真實性評量（Wiggins, 1990）。",
+  "m4_terms": [
+   {
+    "front": "成果導向教育",
+    "back": "以預期表現為起點設計課程（Spady, 1994）"
+   },
+   {
+    "front": "建構性對齊",
+    "back": "預期學習成果、學習活動與評量任務相互配合（Biggs, 1996）"
+   },
+   {
+    "front": "評分校準",
+    "back": "多人評分時，用同一批範例作品統一評分尺度"
+   },
+   {
+    "front": "Kolb 經驗學習循環",
+    "back": "具體經驗 → 反思觀察 → 抽象概念化 → 主動實驗"
+   },
+   {
+    "front": "真實性評量",
+    "back": "讓學習者在保留關鍵判斷與限制的任務中展現整合表現"
+   },
+   {
+    "front": "兩條回路",
+    "back": "小回路：步驟 3 內修訂再試；大回路：步驟 5 回到步驟 1 或 2a"
+   }
+  ],
+  "m4_q": [
+   {
+    "q": "建構性對齊要求哪三者相互配合？",
+    "opts": [
+     "教材、教室與時數",
+     "預期學習成果、學習活動與評量任務",
+     "教師、助教與學生",
+     "前測、後測與延後測"
+    ],
+    "ans": _A1,
+    "exp": "Biggs（1996）的建構性對齊即成果、活動與評量的一致。"
+   },
+   {
+    "q": "多位評分者評同一個任務時，應該怎麼做？",
+    "opts": [
+     "各自依直覺給分",
+     "用同一批範例作品校準尺度",
+     "只採計最高分",
+     "改用選擇題"
+    ],
+    "ans": _A1,
+    "exp": "步驟 2a 要求多人評分時以範例作品校準。"
+   },
+   {
+    "q": "「何時用證據調整學習、何時判定達標」屬於哪一步？",
+    "opts": [
+     "1 界定任務與目標",
+     "2a 設計任務與規準",
+     "2b 規劃蒐證與比較",
+     "5 回饋與修正"
+    ],
+    "ans": _A2,
+    "exp": "步驟 2b 規劃蒐證時程，區分形成性與總結性用途。"
+   },
+   {
+    "q": "Kolb 經驗學習循環的四個階段依序為何？",
+    "opts": [
+     "講授、練習、測驗、回饋",
+     "具體經驗、反思觀察、抽象概念化、主動實驗",
+     "目標、計畫、執行、評估",
+     "觀察、模仿、練習、精熟"
+    ],
+    "ans": _A1,
+    "exp": "Kolb（1984）的循環從具體經驗出發，以主動實驗回到新的經驗。"
+   },
+   {
+    "q": "步驟 5 發現表現落差時，應優先做什麼？",
+    "opts": [
+     "直接提高任務難度",
+     "檢查先備條件、對齊、評分一致性與假設前提，再回到步驟 1 或 2a",
+     "刪除表現不佳的學生資料",
+     "只修改期末考題"
+    ],
+    "ans": _A1,
+    "exp": "落差可能來自前提、對齊或評分，而不只是學生。"
+   },
+   {
+    "q": "以模擬案例進行真實性評量是否可行？",
+    "opts": [
+     "不可行，必須到真實職場",
+     "可行，只要保留目標場域的關鍵判斷、限制與責任",
+     "可行，但只能用選擇題",
+     "不可行，模擬一定失真"
+    ],
+    "ans": _A1,
+    "exp": "真實性的重點在任務能展現可供判斷的整合表現（Wiggins, 1990）。"
+   }
+  ],
+  "m5_nav": "5. 評量與判讀",
+  "m5_title": "評量用途與成果判讀",
+  "m5_overview": "同一份作業可以是形成性，也可以是總結性，差別在證據的用途。本模組建立從預期學習成果到介入效果的判讀階梯，並說明研究變項的角色。",
+  "m5_highlights": [
+   "形成性評量",
+   "總結性評量",
+   "學習成就",
+   "觀察到的學習變化",
+   "學習遷移",
+   "調節／中介／混淆"
+  ],
+  "m5_wrapup": "判讀成果時，先問自己要回答哪一階的問題：描述現在的水準、描述改變，還是宣稱因果。描述性問題可用期末表現與前後測回答，因果問題則需要比較條件與研究設計。在提出假說前，也要先決定情境、教學、學科與任務在研究中扮演什麼角色，避免把混淆因素誤當成介入效果。",
+  "m5_p1": "形成性評量問「學習目前遇到什麼困難、下一步怎麼改」，由教師、同儕或學習者判讀證據並調整後續教學；總結性評量問「到某階段為止達到什麼水準」，依事前規準判定表現，用於給分或認證。這組區分源自 Scriven（1967），Bloom 等人（1971）再延伸至學生學習評量。",
+  "m5_p2": "成果判讀有五階：預期學習成果、學習成就、觀察到的學習變化、學習遷移與介入效果。愈往後，推論所需的證據與研究設計條件愈嚴格。",
+  "m5_p3": "前後測差異只能描述變化：若兩次分數採同一尺度且可比，可用後測減前測描述變化；但成熟、同期事件、重測熟悉度或樣本流失都可能造成差異。要估計介入效果，必須交代比較基準與研究設計，例如隨機分派或具明確比較基準的準實驗。跨研究直接比較或合併標準化效果量，也有方法論爭議（Simpson, 2017）。",
+  "m5_p4": "研究變項的角色依研究問題而定。調節變項回答「在什麼條件下效果較強或較弱」，例如任務難度；中介變項回答「介入透過什麼歷程影響成果」，例如自主選擇資源的行為；混淆因素同時影響介入分配與成果，例如先備知識與技能同時影響選班與後測表現。同一項教學設計，可能是介入，也可能是全班共同的情境。",
+  "m5_terms": [
+   {
+    "front": "形成性評量",
+    "back": "判讀證據以調整下一步教與學，並提供再試或修訂機會"
+   },
+   {
+    "front": "總結性評量",
+    "back": "依事前規準判定某階段的達標水準，用於給分或認證"
+   },
+   {
+    "front": "觀察到的學習變化",
+    "back": "可比較尺度上的前後測差異；描述變化，不等於介入效果"
+   },
+   {
+    "front": "學習遷移",
+    "back": "將所學應用到後續的新情境；訓練移轉也關注工作應用能否維持"
+   },
+   {
+    "front": "調節變項",
+    "back": "回答介入在什麼條件下效果較強或較弱"
+   },
+   {
+    "front": "中介變項",
+    "back": "回答介入透過什麼歷程影響成果"
+   }
+  ],
+  "m5_q": [
+   {
+    "q": "同一份作業被用來提供修訂建議，它此時的用途是什麼？",
+    "opts": [
+     "總結性",
+     "形成性",
+     "估計介入效果",
+     "直接產出"
+    ],
+    "ans": _A1,
+    "exp": "區別在證據用途：用來改善下一步即為形成性。"
+   },
+   {
+    "q": "單組前後測的分數差異，最適合用來做什麼？",
+    "opts": [
+     "證明教學有效",
+     "描述觀察到的學習變化，並做課程診斷",
+     "估計介入效果",
+     "取代比較組"
+    ],
+    "ans": _A1,
+    "exp": "單組前後測可做課程診斷，但無法排除其他解釋。"
+   },
+   {
+    "q": "下列何者不是單組前後測差異的可能替代解釋？",
+    "opts": [
+     "成熟",
+     "重測熟悉度",
+     "樣本流失",
+     "隨機分派的比較組"
+    ],
+    "ans": _A3,
+    "exp": "隨機分派的比較組是排除替代解釋的設計，而非替代解釋。"
+   },
+   {
+    "q": "研究檢驗「創新教學對高難度任務的效果是否較大」，任務難度是什麼？",
+    "opts": [
+     "中介變項",
+     "調節變項",
+     "混淆因素",
+     "結果變項"
+    ],
+    "ans": _A1,
+    "exp": "調節變項回答效果在什麼條件下較強或較弱。"
+   },
+   {
+    "q": "先備知識同時影響學生選班與後測表現，它是什麼？",
+    "opts": [
+     "中介變項",
+     "調節變項",
+     "混淆因素",
+     "介入"
+    ],
+    "ans": _A2,
+    "exp": "同時影響介入分配與成果者為混淆因素。"
+   },
+   {
+    "q": "學習遷移指的是什麼？",
+    "opts": [
+     "前後測的分數差",
+     "將所學應用到後續的新情境",
+     "期末成績",
+     "教師的教學評鑑"
+    ],
+    "ans": _A1,
+    "exp": "遷移看的是後續情境中的應用，需要新案例或延後實作等證據。"
+   }
+  ],
+  "m6_nav": "6. 假說與蒐證",
+  "m6_title": "研究假說、工具與蒐證計畫",
+  "m6_overview": "本模組以「創新教學 → 自主學習 → 學習表現」示範如何提出可檢驗的假說、選擇測量工具、安排蒐證時點，並以程序性措施避免共同方法變異。",
+  "m6_highlights": [
+   "H1 教學 → 自主學習",
+   "H2 教學 → 學習表現",
+   "H3 中介路徑",
+   "SDL 與 SRL",
+   "實施忠實度",
+   "共同方法變異 CMV"
+  ],
+  "m6_wrapup": "一個可檢驗的研究設計，需要四件事相互對齊：明確界定的介入與比較條件、對應構念的工具、合理的蒐證時點，以及能支持因果推論的研究設計。中介假說還需交代識別假設，即使教法已隨機分派也一樣。附錄 A 的 24 題預試問項可作為起點，但正式施測前，應先以認知訪談與預試檢查題意、構面與計分方式。",
+  "m6_p1": "三個假說分別是：H1 相較於比較教法，所界定的創新教學會提升自主學習行為；H2 會提高事先指定的學習表現；H3 會透過提升自主學習行為，改善後續的學習表現。自主學習（SDL）著重學習者辨識需求、選擇資源、規劃路徑與評估成果；自我調節學習（SRL）著重在既定任務中設定目標、監控與調整策略，兩者重疊但不相同。",
+  "m6_p2": "Jansen 等人（2019）發現，自我調節學習活動在 SRL 介入與高教學習成就之間具有部分中介效果。若改為其他教法，或以 SDL 為中介，仍須針對新的教法與構念驗證間接效果。",
+  "m6_p3": "工具選擇應對應構念：介入以組別與實施紀錄界定，可參考 TPI 與 COPUS 查核教學做法；自主學習能力可用 SDLI 自評，準備度可用 SDLRS；自我調節策略可選用 MSLQ 的分量表；學習表現則用組間可比較的獨立測驗，或以評分規準評定的表現任務。翻譯或跨學科使用時，應交代版本，並檢查信度與效度。",
+  "m6_p4": "蒐證依時點安排：介入前測量先備條件、自主學習與表現基準；介入期間查核實施忠實度，並以事前規準編碼學習紀錄；介入後以獨立表現任務衡量結果，並填答附錄 A 的 A.1、A.2、A.3；延後再觀察學習遷移。為避免共同方法變異，每條假說路徑至少一端採非自陳證據，自陳題組只作佐證（Podsakoff et al., 2003）。",
+  "m6_terms": [
+   {
+    "front": "H3 中介假說",
+    "back": "教學透過提升自主學習行為，改善後續的學習表現"
+   },
+   {
+    "front": "SDL 與 SRL",
+    "back": "SDL 重辨識需求與選擇資源；SRL 重在既定任務中設定目標與監控"
+   },
+   {
+    "front": "實施忠實度",
+    "back": "查核各組實際接受的教學是否符合設計"
+   },
+   {
+    "front": "SDLI",
+    "back": "Cheng 等人（2010）的 20 題自主學習能力自評工具，含四構面"
+   },
+   {
+    "front": "MSLQ",
+    "back": "學習動機與策略問卷，原版 81 題，可依假說選用分量表"
+   },
+   {
+    "front": "共同方法變異",
+    "back": "同一來源自陳造成的虛假關聯；以不同來源與程序區隔避免"
+   }
+  ],
+  "m6_q": [
+   {
+    "q": "H3 屬於哪一種假說？",
+    "opts": [
+     "直接效果假說",
+     "中介假說：教學透過自主學習影響表現",
+     "調節假說",
+     "描述性假說"
+    ],
+    "ans": _A1,
+    "exp": "H3 描述介入經由中介歷程影響成果。"
+   },
+   {
+    "q": "若研究著重學生在既定任務中設定目標、監控與調整策略，較適合哪個構念？",
+    "opts": [
+     "SDL",
+     "SRL",
+     "實施忠實度",
+     "學習遷移"
+    ],
+    "ans": _A1,
+    "exp": "SRL 著重既定任務中的自我調節；SDL 著重自主選擇與規劃。"
+   },
+   {
+    "q": "查核各組實際接受的教學是否符合設計，稱為什麼？",
+    "opts": [
+     "學習遷移",
+     "實施忠實度",
+     "共同方法變異",
+     "效果量"
+    ],
+    "ans": _A1,
+    "exp": "實施忠實度是所有假說的前提，可用教案、授課紀錄與觀察查核。"
+   },
+   {
+    "q": "避免共同方法變異的主要措施是什麼？",
+    "opts": [
+     "所有變項都用同一份自評問卷",
+     "每條假說路徑至少一端採非自陳證據",
+     "增加問卷題數",
+     "只在期末施測一次"
+    ],
+    "ans": _A1,
+    "exp": "不同來源是主要措施，時點與心理區隔為輔。"
+   },
+   {
+    "q": "即使教法已隨機分派，中介分析仍需要什麼？",
+    "opts": [
+     "不需要任何額外假設",
+     "交代中介效果的識別假設",
+     "只看相關係數",
+     "刪除前測資料"
+    ],
+    "ans": _A1,
+    "exp": "中介與結果之間仍可能有混淆，須交代識別假設（Imai et al., 2010）。"
+   },
+   {
+    "q": "附錄 A 的 24 題問項目前處於什麼狀態？",
+    "opts": [
+     "已建立信效度的正式量表",
+     "供預試的自編問項，正式施測前須以認知訪談與預試檢查",
+     "只能用於企業培訓",
+     "已完成跨語言等值性檢驗"
+    ],
+    "ans": _A1,
+    "exp": "附錄明言尚未建立信度、效度或跨語言等值性。"
+   }
+  ]
+ },
+ "en": {
+  "brand": "KSA",
+  "title": "From Knowledge, Skills and Attitudes to Competency",
+  "subtitle": "An integrated framework for curriculum design, talent development and evaluation",
+  "nav_modules": "Modules",
+  "nav_prev": "← Previous",
+  "nav_next": "Next →",
+  "nav_home": "Home",
+  "key_terms": "Key Terms",
+  "flip_prompt": "Click to flip",
+  "flip_status": "Read {read} / Shown {shown} / Total {total}",
+  "flip_next": "Next",
+  "flip_retry": "Restart",
+  "audio_read": "Audio guide",
+  "audio_stop": "Stop",
+  "quiz_title": "Module Knowledge Check",
+  "quiz_status": "Correct {correct} / Answered {answered} / Total {total}",
+  "quiz_next": "Next",
+  "quiz_retry": "Retry",
+  "submit": "Submit",
+  "score": "Score",
+  "correct": "Correct",
+  "incorrect": "Incorrect",
+  "explanation": "Explanation",
+  "colon": ": ",
+  "overview_label": "Overview",
+  "highlights_label": "Highlights",
+  "deep_dive_label": "Deep Dive",
+  "figure_label": "Figure",
+  "wrapup_label": "Wrap-up",
+  "toast_copyright": "Intellectual Property of Prof. Shihmin Lo",
+  "analytics_title": "Learning Analytics",
+  "analytics_desc": "Review your time on each module, clicks, flashcard use and quiz results, find the modules to revisit, and export your learning record.",
+  "analytics_form_title": "Your details (required before export)",
+  "analytics_group": "Group",
+  "analytics_group_select": "Select",
+  "analytics_dept": "Department and year",
+  "analytics_dept_ph": "e.g. IBS3",
+  "analytics_id": "Student ID",
+  "analytics_id_ph": "e.g. 113212599",
+  "analytics_name_en": "English name",
+  "analytics_name_en_ph": "e.g. Shihmin Lo",
+  "analytics_name_zh": "Chinese name",
+  "analytics_name_zh_ph": "e.g. 王阿吉",
+  "analytics_export_csv": "Export CSV record",
+  "analytics_fill_required": "Complete all fields to unlock export",
+  "analytics_refresh_prompt": "This page has been updated. Refresh saved records?",
+  "analytics_total_time": "Total time",
+  "analytics_total_clicks": "Total clicks",
+  "analytics_overall_acc": "Overall quiz accuracy",
+  "analytics_card_usage": "Flashcard usage",
+  "analytics_module": "Module",
+  "analytics_time": "Time",
+  "analytics_clicks": "Clicks",
+  "analytics_acc": "Accuracy",
+  "analytics_correct_ans_total": "Correct / Answered / Total",
+  "analytics_cards_read_total": "Read / Total",
+  "analytics_no_data": "Not taken",
+  "analytics_sec": "s",
+  "analytics_times": " times",
+  "analytics_progress_title": "Overall progress",
+  "analytics_progress_visited": "Visited",
+  "analytics_progress_not_visited": "Not visited",
+  "analytics_progress_quiz_done": "Quiz done",
+  "analytics_wp_title": "Weak points and review suggestions",
+  "analytics_wp_incorrect": "Questions answered incorrectly:",
+  "analytics_wp_goto": "→ Review this module",
+  "analytics_wp_allpass": "All completed modules are at 75% or above. Well done!",
+  "analytics_wp_none": "Complete a module quiz to see review suggestions here.",
+  "analytics_wp_saved": "💾 Your record is saved automatically in this browser",
+  "analytics_wp_clear": "🗑 Clear record",
+  "analytics_wp_clear_confirm": "Clear all learning records? This cannot be undone.",
+  "analytics_wp_tts_intro": "Here is your weak-point analysis.",
+  "analytics_wp_tts_module": "Module {name}: {acc}% correct. Review recommended.",
+  "analytics_wp_tts_allpass": "Congratulations! All completed modules are at 75% or above.",
+  "analytics_detail_title": "Module details",
+  "group_options": [
+   "G1",
+   "G2",
+   "G3",
+   "G4",
+   "G5",
+   "G6",
+   "G7",
+   "G8",
+   "G9",
+   "G10",
+   "G11",
+   "G12",
+   "Others"
+  ],
+  "m0_nav": "0. Executive Summary",
+  "m0_title": "Executive Summary",
+  "m0_intro": "This unit starts from knowledge, skills and attitudes and explains how these components are integrated within a given context and task to form competency, both in education and at work. We write this relationship as Competency = f(K, S, A | context, task): competency is not the sum of its components but performance in completing a task in context. The unit then uses a program logic model to link inputs, activities, outputs and outcomes, showing how a course or training programme moves from design to revision. Drawing on outcome-based education and constructive alignment, it breaks the work into six operational steps, from defining goals to feedback and revision. Finally, it separates formative from summative assessment, builds a ladder for interpreting outcomes from intended learning outcomes to intervention effects, and shows how to state the hypotheses 'innovative teaching → self-directed learning → learning performance', assign instruments and timing, and avoid common method variance. By the end, you should be able to design a framework in which the goals, activities, assessment and evidence of your own course or study are aligned.",
+  "m0_why": "Why does this framework matter?",
+  "m0_why_desc": "Many courses and training programmes treat a submitted report as effectiveness, a self-rating as a learning outcome, or a pre-post difference as proof that the teaching worked. This framework keeps apart what was done, how well it was done, how much changed and how much of that change can be attributed to the intervention. It helps graduate students clarify constructs, timing of evidence and the conditions for causal inference before choosing instruments and a research design.",
+  "m0_modules": [
+   {
+    "num": "01",
+    "title": "Components: K, S, A and attributes",
+    "desc": "Competency as integrated use of components"
+   },
+   {
+    "num": "02",
+    "title": "Competency in education and at work",
+    "desc": "DeSeCo, the iceberg model and KSAO"
+   },
+   {
+    "num": "03",
+    "title": "Program logic and evaluation terms",
+    "desc": "Inputs, activities, outputs, outcomes and five terms"
+   },
+   {
+    "num": "04",
+    "title": "From design to revision",
+    "desc": "Outcome-based education, alignment and six steps"
+   },
+   {
+    "num": "05",
+    "title": "Assessment uses and outcome interpretation",
+    "desc": "Formative, summative and the roles of variables"
+   },
+   {
+    "num": "06",
+    "title": "Hypotheses, instruments and evidence plan",
+    "desc": "H1–H3, instruments and common method variance"
+   }
+  ],
+  "m0_stats": [
+   {
+    "val": "6",
+    "label": "Learning modules"
+   },
+   {
+    "val": "4",
+    "label": "Interactive labs"
+   },
+   {
+    "val": "3",
+    "label": "Hypotheses"
+   },
+   {
+    "val": "24",
+    "label": "Pilot items"
+   }
+  ],
+  "m0_start": "Start learning →",
+  "m0_formula_note": "Integration, not summation",
+  "mlab_nav": "7. Interactive Lab",
+  "mlab_title": "Interactive Lab",
+  "mlab_desc": "Four exercises test whether you can apply the framework to concrete cases: classify components, build a logic model, identify the roles of variables, and assign evidence sources while checking for common method variance.",
+  "mlab_labs": [
+   {
+    "title": "Lab 1: Classify the components",
+    "desc": "Sort each description into knowledge, skills, attitudes, or abilities and other characteristics."
+   },
+   {
+    "title": "Lab 2: Logic model builder",
+    "desc": "Place each element of a research methods course in the right part of the logic model."
+   },
+   {
+    "title": "Lab 3: Identify the role of variables",
+    "desc": "Decide whether the variable in each case is an intervention, moderator, mediator, confounder or shared context."
+   },
+   {
+    "title": "Lab 4: Evidence plan and CMV check",
+    "desc": "Choose an evidence source for both ends of each path in H1–H3 and check that at least one end is not self-reported."
+   }
+  ],
+  "lab_check": "Check answers",
+  "lab_reset": "Reset",
+  "lab_score": "{c} of {n} correct",
+  "mres_nav": "8. Learning Resources",
+  "mres_title": "Learning Resources",
+  "mres_desc": "The main original sources and official documents cited in this unit, chiefly English-language journal articles and documents from international bodies.",
+  "mres_groups": [
+   {
+    "title": "Competency",
+    "links": [
+     {
+      "label": "OECD DeSeCo executive summary (2005)",
+      "url": "https://www.deseco.ch/bfs/deseco/en/index/02.parsys.43469.downloadList.2296.DownloadFile.tmp/2005.dskcexecutivesummary.en.pdf",
+      "desc": "Competency as mobilising resources to meet complex demands in context"
+     },
+     {
+      "label": "EU Recommendation on key competences (2018)",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018H0604(01)",
+      "desc": "Competences as a combination of knowledge, skills and attitudes"
+     },
+     {
+      "label": "O*NET content model",
+      "url": "https://www.onetcenter.org/content.html",
+      "desc": "Abilities listed with interests, work values and work styles as worker characteristics"
+     },
+     {
+      "label": "Campion et al. (2011)",
+      "url": "https://doi.org/10.1111/j.1744-6570.2010.01207.x",
+      "desc": "Best practices in competency modelling, Personnel Psychology"
+     }
+    ]
+   },
+   {
+    "title": "Program evaluation and causal inference",
+    "links": [
+     {
+      "label": "CDC evaluation guide: describe the program",
+      "url": "https://www.cdc.gov/evaluation/php/evaluation-framework-action-guide/step-2-describe-the-program.html",
+      "desc": "Inputs, activities, outputs and outcomes in a logic model"
+     },
+     {
+      "label": "What Works Clearinghouse handbook 5.0",
+      "url": "https://ies.ed.gov/ncee/wwc/Handbooks",
+      "desc": "Standards for research design and effect size reporting"
+     },
+     {
+      "label": "Simpson (2017)",
+      "url": "https://doi.org/10.1080/02680939.2017.1280183",
+      "desc": "Problems in comparing and combining standardised effect sizes"
+     },
+     {
+      "label": "Imai et al. (2010)",
+      "url": "https://doi.org/10.1037/a0020761",
+      "desc": "A general approach to causal mediation analysis"
+     }
+    ]
+   },
+   {
+    "title": "Instruments and rubrics",
+    "links": [
+     {
+      "label": "Teaching Practices Inventory",
+      "url": "https://doi.org/10.1187/cbe.14-02-0023",
+      "desc": "A checklist for instructors to record teaching practices"
+     },
+     {
+      "label": "COPUS",
+      "url": "https://doi.org/10.1187/cbe.13-08-0154",
+      "desc": "Classroom observation protocol for undergraduate STEM"
+     },
+     {
+      "label": "SDLI (Cheng et al., 2010)",
+      "url": "https://doi.org/10.1016/j.ijnurstu.2010.02.002",
+      "desc": "A 20-item, four-domain self-rating of SDL ability"
+     },
+     {
+      "label": "MSLQ manual",
+      "url": "https://eric.ed.gov/?id=ED338122",
+      "desc": "Motivated Strategies for Learning Questionnaire, with selectable subscales"
+     },
+     {
+      "label": "AAC&U VALUE rubrics",
+      "url": "https://assessment.ucdavis.edu/aacu-value-rubrics",
+      "desc": "A reference for building scoring rubrics"
+     }
+    ]
+   },
+   {
+    "title": "Self-directed learning and method",
+    "links": [
+     {
+      "label": "Jansen et al. (2019)",
+      "url": "https://doi.org/10.1016/j.edurev.2019.100292",
+      "desc": "SRL partially mediates the effect of SRL interventions on achievement"
+     },
+     {
+      "label": "Loyens et al. (2008)",
+      "url": "https://doi.org/10.1007/s10648-008-9082-7",
+      "desc": "SDL in problem-based learning and its relation to SRL"
+     },
+     {
+      "label": "Podsakoff et al. (2003)",
+      "url": "https://doi.org/10.1037/0021-9010.88.5.879",
+      "desc": "Sources of and remedies for common method bias"
+     },
+     {
+      "label": "Biggs (1996)",
+      "url": "https://doi.org/10.1007/BF00138871",
+      "desc": "Enhancing teaching through constructive alignment"
+     }
+    ]
+   }
+  ],
+  "mana_nav": "9. Learning Analytics",
+  "date": "Version 2026.11.27",
+  "copyright": "For Educational Use Only",
+  "architect_label": "Architect:",
+  "architect_name": "Prof. Shihmin Lo",
+  "architect_url": "https://www.ibs.ncnu.edu.tw/index.php/faculty/tenured-professor/299-smlo",
+  "m1_nav": "1. Components",
+  "m1_title": "Components: K, S, A and Attributes",
+  "m1_overview": "Competency is not a single ability but performance that integrates several components in context. This module defines knowledge, skills and attitudes, explains the two readings of A in the education and workplace literature, and draws the line between abilities and competency.",
+  "m1_highlights": [
+   "Competency = f(K, S, A | context, task)",
+   "Knowledge",
+   "Skills",
+   "Attitudes",
+   "Attributes",
+   "KSAO"
+  ],
+  "m1_wrapup": "This module sets the starting point of the framework: competency is performance that integrates components in context, not their sum. Knowledge, skills and attitudes answer what someone knows, what they can do and how they tend to evaluate and act. In workplace competency, A can be widened to attributes, including abilities and other characteristics. When designing a course or a study, first decide which components are learning targets that can be developed, and which are input conditions to control for or test.",
+  "m1_p1": "The framework writes competency as Competency = f(K, S, A | context, task): the integrated use of components when completing a given task in a given context. The function is not addition. The same knowledge and skills can produce very different performance in different contexts and under different task constraints, so assessment must always specify both the context and the task.",
+  "m1_p2": "Knowledge is facts, concepts, procedures and metacognitive knowledge that can be understood, retrieved and used. Skills are procedures or actions, learned through practice, that can be carried out fluently to the standard a task requires. Attitudes are evaluations of and tendencies towards particular objects or actions. Knowing the steps is procedural knowledge; doing them to standard is a skill.",
+  "m1_p3": "A has two common readings. The education and policy literature usually reads A as attitudes, as in the 2018 EU Recommendation on key competences and Taiwan's 12-year basic education guidelines. The job analysis and competency literature often uses the broader attributes: attitudes and values, abilities, and other personal characteristics, matching the A and O in KSAO. O*NET, for instance, lists abilities alongside occupational interests, work values and work styles as worker characteristics.",
+  "m1_p4": "Abilities are relatively enduring personal attributes that affect performance across many tasks, such as reasoning or spatial visualisation; they relate to how fast skills are acquired and how far they can develop (Fleishman, 1972). What separates competency from its components is whether a context and task are specified, not whether something is durable. Courses usually target knowledge, skills and attitudes; abilities and other characteristics change little within a semester and are better treated as inputs, or as moderators or confounders in research.",
+  "m1_terms": [
+   {
+    "front": "Components",
+    "back": "The knowledge, skills and attitudes (or attributes) integrated in competency"
+   },
+   {
+    "front": "Procedural knowledge vs. skill",
+    "back": "Knowing the steps is procedural knowledge; doing them fluently to standard is a skill"
+   },
+   {
+    "front": "Attitudes",
+    "back": "Evaluations of and tendencies towards objects or actions; inferring them needs evidence across contexts"
+   },
+   {
+    "front": "Attributes",
+    "back": "Attributes = f(attitudes, abilities, others), the broader reading of A in competency research"
+   },
+   {
+    "front": "Abilities",
+    "back": "Relatively enduring attributes affecting many tasks; they shape the rate and ceiling of skill acquisition"
+   },
+   {
+    "front": "KSAO",
+    "back": "Knowledge, skills, abilities and other characteristics, a common classification in job analysis"
+   }
+  ],
+  "m1_q": [
+   {
+    "q": "In this framework, which best describes competency?",
+    "opts": [
+     "The sum of its components",
+     "The integrated use of components in a given context and task",
+     "A person's relatively enduring abilities",
+     "Learning outcomes as rated by students"
+    ],
+    "ans": _A1,
+    "exp": "The function f(K, S, A | context, task) stresses integration in context, not summation."
+   },
+   {
+    "q": "A student can recite the steps of a regression analysis but cannot complete one to standard. What does the student have?",
+    "opts": [
+     "The corresponding skill",
+     "Procedural knowledge but not yet the skill",
+     "A stable attitude",
+     "Low abilities"
+    ],
+    "ans": _A1,
+    "exp": "Knowing the steps is procedural knowledge; doing it to standard is the skill."
+   },
+   {
+    "q": "What do attributes include in the competency literature?",
+    "opts": [
+     "Attitudes only",
+     "Knowledge and skills",
+     "Attitudes and values, abilities and other personal characteristics",
+     "Learning outcomes and performance"
+    ],
+    "ans": _A2,
+    "exp": "Attributes = f(attitudes, abilities, others), matching the A and O in KSAO."
+   },
+   {
+    "q": "What separates competency from its components?",
+    "opts": [
+     "Whether it is durable",
+     "Whether a context and task are specified",
+     "Whether it can be self-rated",
+     "Whether it is cognitive"
+    ],
+    "ans": _A1,
+    "exp": "Even a durable attribute remains a component until it is tied to task performance in a context."
+   },
+   {
+    "q": "In a one-semester course study, students' abilities are best treated as what?",
+    "opts": [
+     "The main learning target",
+     "An input condition, or a moderator or confounder",
+     "An output",
+     "The intervention itself"
+    ],
+    "ans": _A1,
+    "exp": "Abilities change little in the short term, so they are inputs to control for or test."
+   },
+   {
+    "q": "What is most needed to infer that a student holds a stable attitude?",
+    "opts": [
+     "One comment in class",
+     "Behaviour and reflections across contexts that corroborate each other",
+     "A final written exam score",
+     "The teacher's overall impression"
+    ],
+    "ans": _A1,
+    "exp": "A single act describes that moment; a stable attitude needs corroboration across contexts."
+   }
+  ],
+  "m2_nav": "2. Competency",
+  "m2_title": "Competency in Education and at Work",
+  "m2_overview": "Competency in education and job competency both use situated tasks to observe how a person integrates components. This module compares their purposes, bases of definition and evidence, and introduces DeSeCo, the iceberg model and terminology problems in the competency literature.",
+  "m2_highlights": [
+   "DeSeCo",
+   "Key competencies",
+   "Job competency",
+   "Iceberg model",
+   "Job analysis",
+   "McClelland (1973)"
+  ],
+  "m2_wrapup": "Competency in education and job competency follow the same logic: observe in situated tasks how a person integrates components, makes judgements and acts. They differ in the basis of definition and the scope of inference. Competency in education supports inferences about performance on the tasks the assessment covers; job competency supports inferences about how capable a person is in a particular role. When citing either literature, graduate students should first align their terms and support judgements with concrete task and behavioural evidence rather than traits or self-ratings alone.",
+  "m2_p1": "Competency in education and job competency share one design principle: first define the context and acceptable performance, then decide which components to develop and what evidence to collect. They differ in their starting point. Competency in education rests on course goals, disciplinary or professional requirements and real-life contexts; job competency rests on job analysis, key work tasks and performance standards.",
+  "m2_p2": "The OECD DeSeCo project holds that competency is more than knowledge and skills: it means mobilising psychosocial resources in a particular context to meet complex demands. This framework calls those resources components, to stress integration rather than drawing on a stock.",
+  "m2_p3": "Competency research goes back to McClelland (1973), who argued for testing competence rather than intelligence to predict job performance. Spencer and Spencer's (1993) iceberg model places knowledge and skills above the waterline and self-concept, traits and motives below it, showing how observable different characteristics are. The deeper the characteristic, the harder it is to observe directly, and the more assessment must rest on concrete tasks and behavioural evidence.",
+  "m2_p4": "Watch for inconsistent terms in the competency literature. Competency models often call individual KSAOs or their combinations competencies (Campion et al., 2011), and competence and competency are not used consistently (Le Deist & Winterton, 2005). In Chinese, the word for ability can mean a skill, an ability or competency as a whole, so research writing should give the English term to avoid confusion.",
+  "m2_terms": [
+   {
+    "front": "DeSeCo",
+    "back": "OECD Definition and Selection of Competencies: mobilising resources to meet complex demands in context"
+   },
+   {
+    "front": "Key competencies",
+    "back": "Defined in Taiwan's curriculum as integrated knowledge, ability and attitudes; officially 'core competencies'"
+   },
+   {
+    "front": "Job competency",
+    "back": "An inference about how capable a person is in a role, based on job requirements and standards"
+   },
+   {
+    "front": "Iceberg model",
+    "back": "Knowledge and skills above the waterline; self-concept, traits and motives below (Spencer & Spencer, 1993)"
+   },
+   {
+    "front": "Job analysis",
+    "back": "Identifying key tasks, responsibilities and performance standards as the basis for job competency"
+   },
+   {
+    "front": "Scope of inference",
+    "back": "Assessment results support inferences only about the tasks and contexts they cover"
+   }
+  ],
+  "m2_q": [
+   {
+    "q": "What design principle do competency in education and job competency share?",
+    "opts": [
+     "Choose a scale first, then design tasks",
+     "Define the context and acceptable performance first, then decide on components and evidence",
+     "Collect self-ratings first",
+     "Decide the grading scheme first"
+    ],
+    "ans": _A1,
+    "exp": "Both start from context and performance, then work back to components and evidence."
+   },
+   {
+    "q": "What is job competency mainly defined from?",
+    "opts": [
+     "Course goals and real-life contexts",
+     "Job analysis, key work tasks and performance standards",
+     "Surveys of student interests",
+     "Textbook contents"
+    ],
+    "ans": _A1,
+    "exp": "Job competency starts from work requirements; competency in education starts from course goals and real-life contexts."
+   },
+   {
+    "q": "How does DeSeCo describe competency?",
+    "opts": [
+     "The sum of knowledge and skills",
+     "Mobilising resources in a particular context to meet complex demands",
+     "An intelligence test score",
+     "The average of subject grades"
+    ],
+    "ans": _A1,
+    "exp": "DeSeCo stresses that competency is more than knowledge and skills: it is mobilisation in context."
+   },
+   {
+    "q": "In the iceberg model, what lies below the waterline and is harder to observe?",
+    "opts": [
+     "Knowledge",
+     "Skills",
+     "Self-concept, traits and motives",
+     "Work samples"
+    ],
+    "ans": _A2,
+    "exp": "The deeper the characteristic, the more assessment depends on task and behavioural evidence."
+   },
+   {
+    "q": "What was McClelland's (1973) central argument?",
+    "opts": [
+     "Predict job performance with intelligence tests",
+     "Test for competence rather than intelligence to predict job performance",
+     "Select people by qualifications alone",
+     "Replace interviews with personality tests"
+    ],
+    "ans": _A1,
+    "exp": "His paper was titled 'Testing for competence rather than for intelligence'."
+   },
+   {
+    "q": "What should you watch for when citing the competency literature?",
+    "opts": [
+     "All sources define it the same way",
+     "Competence and competency are used inconsistently, and KSAOs are often called competencies",
+     "Competency covers knowledge only",
+     "Competency in education applies only to firms"
+    ],
+    "ans": _A1,
+    "exp": "Campion et al. (2011) and Le Deist and Winterton (2005) both note the inconsistent terminology."
+   }
+  ],
+  "m3_nav": "3. Program Logic",
+  "m3_title": "Program Logic and Evaluation Terms",
+  "m3_overview": "A program logic model describes how a course or training programme moves from inputs and activities to outputs and outcomes. This module also separates five evaluation terms that are often confused: output, performance, outcome, effectiveness and intervention effect.",
+  "m3_highlights": [
+   "Inputs",
+   "Activities",
+   "Outputs",
+   "Short, intermediate and long-term outcomes",
+   "Assumptions",
+   "External factors"
+  ],
+  "m3_wrapup": "A logic model shows what evidence each stage needs: inputs show conditions, activities show implementation, outputs show delivery and outcomes show change. Separating the five evaluation terms prevents treating a submission rate as a learning outcome or goal attainment as an intervention effect. In a research proposal, graduate students should state which stage each indicator belongs to and list the assumptions and external factors that could affect interpretation.",
+  "m3_p1": "The framework presents its design logic as inputs → process/activities → outputs → outcomes. Inputs include students' prior knowledge, skills and attitudes, plus instructors, materials and time. Activities include case discussion, project work and peer feedback. Outputs are completed tasks and reports. Outcomes are short-term, intermediate and long-term, broadly matching Kirkpatrick's learning, behaviour and results levels.",
+  "m3_p2": "A logic model marks expected relationships and where to collect evidence; it is not proof of causation. Mediating mechanisms and intervention effects need their own hypotheses and a research design to test them.",
+  "m3_p3": "A logic model should also list assumptions and external factors. Assumptions include that students have the prerequisites, that tasks elicit the target behaviour and that rubrics distinguish levels of performance. If an assumption fails, a shortfall in outcomes does not necessarily mean the teaching design failed. External factors, such as other courses taken at the same time, events during the semester or policy changes, are concurrent influences that must be ruled out when interpreting intervention effects.",
+  "m3_p4": "Each of the five evaluation terms asks a different question. Output asks what was delivered. Performance asks how well a task was done. Outcome asks what changed. Effectiveness asks how far the goals were met. Intervention effect asks how much of the difference, compared with a suitable comparison, can be attributed to the intervention. A completed report is an output; the quality of analysis judged against a rubric is performance.",
+  "m3_terms": [
+   {
+    "front": "Program logic model",
+    "back": "Describes how a programme uses inputs and activities to produce outputs and outcomes"
+   },
+   {
+    "front": "Output",
+    "back": "What an activity completed or delivered, such as a finished project report"
+   },
+   {
+    "front": "Performance",
+    "back": "How well a learner did on a specific task, such as analysis quality judged by a rubric"
+   },
+   {
+    "front": "Effectiveness",
+    "back": "How far teaching or training met its intended goals"
+   },
+   {
+    "front": "Intervention effect",
+    "back": "How much of the difference, versus a suitable comparison, can be attributed to the intervention"
+   },
+   {
+    "front": "Assumptions",
+    "back": "Conditions the logic depends on; if they fail, a shortfall need not mean the design failed"
+   }
+  ],
+  "m3_q": [
+   {
+    "q": "Students submitted their final project reports. What is this most directly?",
+    "opts": [
+     "An output",
+     "An intervention effect",
+     "A long-term outcome",
+     "Effectiveness"
+    ],
+    "ans": _A0,
+    "exp": "A completed report is an output; its quality is performance."
+   },
+   {
+    "q": "Analysis quality judged against a rubric is what?",
+    "opts": [
+     "An input",
+     "Performance",
+     "An external factor",
+     "An assumption"
+    ],
+    "ans": _A1,
+    "exp": "Performance asks how well a specific task was done."
+   },
+   {
+    "q": "'How much of the difference, versus a comparison, can be attributed to the teaching?' asks about what?",
+    "opts": [
+     "Effectiveness",
+     "Output",
+     "Intervention effect",
+     "Performance"
+    ],
+    "ans": _A2,
+    "exp": "Intervention effect is a causal question that needs a comparison and a research design."
+   },
+   {
+    "q": "The university changed its enrolment policy during the semester, affecting interpretation. What is this?",
+    "opts": [
+     "An assumption",
+     "An external factor",
+     "An input",
+     "An activity"
+    ],
+    "ans": _A1,
+    "exp": "External factors are concurrent influences outside the programme's control that may affect outcomes."
+   },
+   {
+    "q": "Applying learning at work and sustaining the behaviour corresponds to which level?",
+    "opts": [
+     "Short-term outcome",
+     "Intermediate outcome",
+     "Output",
+     "Input"
+    ],
+    "ans": _A1,
+    "exp": "Intermediate outcomes match Kirkpatrick level 3 (behaviour)."
+   },
+   {
+    "q": "Which statement about logic models is correct?",
+    "opts": [
+     "It proves causation by itself",
+     "It marks expected relationships and evidence points; mediation and effects need a research design",
+     "It need not list assumptions",
+     "It applies only to corporate training"
+    ],
+    "ans": _A1,
+    "exp": "A logic model is a map for design and evidence, not causal evidence."
+   }
+  ],
+  "m4_nav": "4. Process",
+  "m4_title": "From Design to Revision",
+  "m4_overview": "Outcome-based education starts from intended performance, and constructive alignment requires outcomes, activities and assessment to fit together. This module turns both into six operational steps and explains the two revision loops.",
+  "m4_highlights": [
+   "Outcome-based education",
+   "Constructive alignment",
+   "Rubrics",
+   "Kolb's experiential cycle",
+   "Authentic assessment",
+   "Feedback loops"
+  ],
+  "m4_wrapup": "The six steps put deciding what evidence you need before teaching activities, and two loops keep improvement going. The small loop inside step 3 uses formative feedback so students revise and try again; the large loop at step 5 uses performance gaps to adjust tasks, rubrics or goals. Graduate students who use a course as their research site can use these six steps to check that the research design is aligned with the teaching design.",
+  "m4_p1": "The six steps are: 1 define tasks and goals; 2a design tasks and rubrics; 2b plan evidence and comparison; 3 arrange practice and feedback; 4 collect and interpret evidence; 5 feed back and revise. Step 1 selects key situations from course or job requirements and states the learner, context, action and success criteria, producing observable intended outcomes.",
+  "m4_p2": "Plan the evidence you need before designing teaching activities. This is the shared spirit of outcome-based education (Spady, 1994) and constructive alignment (Biggs, 1996).",
+  "m4_p3": "Step 2a plans performance tasks, rubrics and thresholds; when several people mark, calibrate the scale on the same set of sample work. Step 2b states when evidence will be used to adjust learning and when it will be used to judge attainment, and plans comparable pre- and post-tests where change must be compared. Step 3 begins with concept explanations or part-skill practice, then sets representative real or simulated tasks, organising practice around Kolb's (1984) cycle of concrete experience, reflective observation, abstract conceptualisation and active experimentation.",
+  "m4_p4": "Step 4 interprets end-of-course performance, pre-post change and later performance in new situations, depending on the purpose. Step 5 uses performance gaps to check prerequisites, alignment of activities with goals, marking consistency, assumptions and opportunities to apply learning, then returns to step 1 or 2a. Tasks should keep the key judgements, constraints and responsibilities of the target setting, so well-designed simulated cases can also support authentic assessment (Wiggins, 1990).",
+  "m4_terms": [
+   {
+    "front": "Outcome-based education",
+    "back": "Designing a course from intended performance (Spady, 1994)"
+   },
+   {
+    "front": "Constructive alignment",
+    "back": "Intended learning outcomes, learning activities and assessment tasks fit together (Biggs, 1996)"
+   },
+   {
+    "front": "Rubric calibration",
+    "back": "Aligning markers' scales using the same set of sample work"
+   },
+   {
+    "front": "Kolb's experiential cycle",
+    "back": "Concrete experience → reflective observation → abstract conceptualisation → active experimentation"
+   },
+   {
+    "front": "Authentic assessment",
+    "back": "Learners show integrated performance on tasks that keep the key judgements and constraints"
+   },
+   {
+    "front": "Two loops",
+    "back": "Small loop: revise and retry within step 3; large loop: from step 5 back to step 1 or 2a"
+   }
+  ],
+  "m4_q": [
+   {
+    "q": "Constructive alignment requires which three things to fit together?",
+    "opts": [
+     "Materials, rooms and hours",
+     "Intended learning outcomes, learning activities and assessment tasks",
+     "Instructors, teaching assistants and students",
+     "Pre-test, post-test and delayed test"
+    ],
+    "ans": _A1,
+    "exp": "Biggs's (1996) constructive alignment is consistency among outcomes, activities and assessment."
+   },
+   {
+    "q": "When several markers assess the same task, what should they do?",
+    "opts": [
+     "Each mark by intuition",
+     "Calibrate the scale using the same sample work",
+     "Count only the highest mark",
+     "Switch to multiple choice"
+    ],
+    "ans": _A1,
+    "exp": "Step 2a calls for calibration on sample work when several people mark."
+   },
+   {
+    "q": "Deciding when evidence adjusts learning and when it judges attainment belongs to which step?",
+    "opts": [
+     "1 Define tasks and goals",
+     "2a Design tasks and rubrics",
+     "2b Plan evidence and comparison",
+     "5 Feed back and revise"
+    ],
+    "ans": _A2,
+    "exp": "Step 2b plans the timing of evidence and separates formative from summative uses."
+   },
+   {
+    "q": "What are the four stages of Kolb's experiential learning cycle, in order?",
+    "opts": [
+     "Lecture, practice, test, feedback",
+     "Concrete experience, reflective observation, abstract conceptualisation, active experimentation",
+     "Goal, plan, act, evaluate",
+     "Observe, imitate, practise, master"
+    ],
+    "ans": _A1,
+    "exp": "Kolb's (1984) cycle starts from concrete experience and returns through active experimentation."
+   },
+   {
+    "q": "At step 5 a performance gap appears. What comes first?",
+    "opts": [
+     "Raise the task difficulty",
+     "Check prerequisites, alignment, marking consistency and assumptions, then return to step 1 or 2a",
+     "Delete data from weaker students",
+     "Change only the final exam"
+    ],
+    "ans": _A1,
+    "exp": "A gap may come from prerequisites, alignment or marking, not only from students."
+   },
+   {
+    "q": "Can simulated cases support authentic assessment?",
+    "opts": [
+     "No, it must happen in a real workplace",
+     "Yes, if they keep the key judgements, constraints and responsibilities of the target setting",
+     "Yes, but only with multiple choice",
+     "No, simulations always distort"
+    ],
+    "ans": _A1,
+    "exp": "Authenticity lies in tasks that reveal integrated performance that can be judged (Wiggins, 1990)."
+   }
+  ],
+  "m5_nav": "5. Assessment",
+  "m5_title": "Assessment Uses and Outcome Interpretation",
+  "m5_overview": "The same assignment can be formative or summative; the difference lies in how the evidence is used. This module builds a ladder for interpreting outcomes, from intended learning outcomes to intervention effects, and explains the roles of variables in research.",
+  "m5_highlights": [
+   "Formative assessment",
+   "Summative assessment",
+   "Achievement",
+   "Observed change",
+   "Transfer",
+   "Moderator, mediator, confounder"
+  ],
+  "m5_wrapup": "When interpreting outcomes, first ask which rung your question is on: describing the current level, describing change or claiming causation. Descriptive questions can be answered with end-of-course performance and pre-post scores; causal questions need a comparison and a research design. Before stating hypotheses, also decide what role context, teaching, discipline and task play in the study, so that a confounder is not mistaken for an intervention effect.",
+  "m5_p1": "Formative assessment asks what difficulties learners face now and how to improve next; teachers, peers or learners interpret the evidence and adjust what follows. Summative assessment asks what level has been reached by a given point, judging performance against prior criteria for grading or certification. The distinction comes from Scriven (1967), and Bloom and colleagues (1971) extended it to the assessment of student learning.",
+  "m5_p2": "Interpreting outcomes has five rungs: intended learning outcomes, achievement, observed change in learning, transfer and intervention effect. The higher the rung, the stricter the evidence and design needed for the inference.",
+  "m5_p3": "A pre-post difference only describes change. If both scores use the same scale and are comparable, post-test minus pre-test describes change, but maturation, concurrent events, test familiarity or attrition can all produce a difference. Estimating an intervention effect requires a stated comparison and research design, such as random assignment or a quasi-experiment with a clear comparison. Directly comparing or pooling standardised effect sizes across studies is also methodologically contested (Simpson, 2017).",
+  "m5_p4": "The role of a variable depends on the research question. A moderator answers under what conditions an effect is stronger or weaker, such as task difficulty. A mediator answers through what process the intervention affects the outcome, such as students choosing their own resources. A confounder affects both who receives the intervention and the outcome, such as prior knowledge and skills affecting both class choice and post-test scores. The same teaching design can be the intervention in one study and shared context in another.",
+  "m5_terms": [
+   {
+    "front": "Formative assessment",
+    "back": "Interpreting evidence to adjust the next step of teaching and learning, with chances to revise"
+   },
+   {
+    "front": "Summative assessment",
+    "back": "Judging the level reached at a point against prior criteria, for grading or certification"
+   },
+   {
+    "front": "Observed change in learning",
+    "back": "The pre-post difference on a comparable scale; it describes change, not an intervention effect"
+   },
+   {
+    "front": "Transfer of learning",
+    "back": "Applying learning to later new situations; training transfer also asks whether it is sustained at work"
+   },
+   {
+    "front": "Moderator",
+    "back": "Answers under what conditions an intervention's effect is stronger or weaker"
+   },
+   {
+    "front": "Mediator",
+    "back": "Answers through what process an intervention affects the outcome"
+   }
+  ],
+  "m5_q": [
+   {
+    "q": "An assignment is used to give revision advice. What is its use here?",
+    "opts": [
+     "Summative",
+     "Formative",
+     "Estimating an intervention effect",
+     "An output"
+    ],
+    "ans": _A1,
+    "exp": "The difference is use: evidence used to improve the next step is formative."
+   },
+   {
+    "q": "What is a single-group pre-post difference best used for?",
+    "opts": [
+     "Proving the teaching worked",
+     "Describing observed change and diagnosing the course",
+     "Estimating the intervention effect",
+     "Replacing a comparison group"
+    ],
+    "ans": _A1,
+    "exp": "A single-group pre-post design supports diagnosis but cannot rule out other explanations."
+   },
+   {
+    "q": "Which is not a possible alternative explanation for a single-group pre-post difference?",
+    "opts": [
+     "Maturation",
+     "Test familiarity",
+     "Attrition",
+     "A randomly assigned comparison group"
+    ],
+    "ans": _A3,
+    "exp": "A randomised comparison group is a design that rules out alternatives, not an alternative explanation."
+   },
+   {
+    "q": "A study tests whether an innovative method works better on harder tasks. What is task difficulty?",
+    "opts": [
+     "A mediator",
+     "A moderator",
+     "A confounder",
+     "The outcome"
+    ],
+    "ans": _A1,
+    "exp": "A moderator answers under what conditions the effect is stronger or weaker."
+   },
+   {
+    "q": "Prior knowledge affects both which class students choose and their post-test scores. What is it?",
+    "opts": [
+     "A mediator",
+     "A moderator",
+     "A confounder",
+     "The intervention"
+    ],
+    "ans": _A2,
+    "exp": "Something affecting both who gets the intervention and the outcome is a confounder."
+   },
+   {
+    "q": "What does transfer of learning mean?",
+    "opts": [
+     "The pre-post score difference",
+     "Applying what was learned to later new situations",
+     "The final grade",
+     "The teacher's course evaluation"
+    ],
+    "ans": _A1,
+    "exp": "Transfer concerns later application and needs evidence such as new cases or delayed tasks."
+   }
+  ],
+  "m6_nav": "6. Hypotheses",
+  "m6_title": "Hypotheses, Instruments and Evidence Plan",
+  "m6_overview": "Using 'innovative teaching → self-directed learning → learning performance', this module shows how to state testable hypotheses, choose instruments, time the evidence and use procedural remedies to avoid common method variance.",
+  "m6_highlights": [
+   "H1 teaching → SDL",
+   "H2 teaching → performance",
+   "H3 mediation",
+   "SDL and SRL",
+   "Implementation fidelity",
+   "Common method variance"
+  ],
+  "m6_wrapup": "A testable research design needs four things aligned: a clearly defined intervention and comparison, instruments that match the constructs, sensible timing of evidence and a design that supports causal inference. Mediation hypotheses also need stated identification assumptions, even when the teaching method is randomly assigned. The 24 pilot items in Appendix A are a starting point, but before formal use they should be checked with cognitive interviews and a pilot test for wording, structure and scoring.",
+  "m6_p1": "The three hypotheses are: H1, compared with a comparison method, the specified innovative teaching increases self-directed learning behaviour; H2, it raises a pre-specified learning performance; H3, it improves later performance by increasing self-directed learning behaviour. Self-directed learning (SDL) centres on learners identifying needs, choosing resources, planning a path and evaluating outcomes; self-regulated learning (SRL) centres on setting goals, monitoring and adjusting strategies within a given task. The two overlap but are not the same.",
+  "m6_p2": "Jansen and colleagues (2019) found that SRL activities partially mediate the effect of SRL interventions on achievement in higher education. If the teaching method changes, or SDL becomes the mediator, the indirect effect must be tested again for the new method and construct.",
+  "m6_p3": "Instruments should match constructs. The intervention is defined by group and implementation records, and TPI and COPUS can help check teaching practices. SDL ability can be self-rated with the SDLI, and readiness with the SDLRS. SRL strategies can use MSLQ subscales. Learning performance needs independent tests comparable across groups, or performance tasks judged with rubrics. When translating or using instruments across disciplines, report the version and check reliability and validity.",
+  "m6_p4": "Evidence is timed. Before the intervention, measure prerequisites and baselines for SDL and performance. During it, check implementation fidelity and code learning logs with prior criteria. After it, measure the outcome with an independent performance task and administer A.1, A.2 and A.3 from Appendix A. Later, observe transfer. To avoid common method variance, at least one end of every hypothesised path uses evidence that is not self-reported, and self-report scales serve only as corroboration (Podsakoff et al., 2003).",
+  "m6_terms": [
+   {
+    "front": "H3 mediation hypothesis",
+    "back": "Teaching improves later performance by increasing SDL behaviour"
+   },
+   {
+    "front": "SDL and SRL",
+    "back": "SDL stresses identifying needs and choosing resources; SRL stresses goals and monitoring within a given task"
+   },
+   {
+    "front": "Implementation fidelity",
+    "back": "Checking that each group actually received the teaching as designed"
+   },
+   {
+    "front": "SDLI",
+    "back": "Cheng et al.'s (2010) 20-item self-rating of SDL ability, with four domains"
+   },
+   {
+    "front": "MSLQ",
+    "back": "Motivated Strategies for Learning Questionnaire, 81 items, with subscales chosen by hypothesis"
+   },
+   {
+    "front": "Common method variance",
+    "back": "Spurious association from a single self-report source; avoided with different sources and procedural separation"
+   }
+  ],
+  "m6_q": [
+   {
+    "q": "What kind of hypothesis is H3?",
+    "opts": [
+     "A direct-effect hypothesis",
+     "A mediation hypothesis: teaching affects performance through SDL",
+     "A moderation hypothesis",
+     "A descriptive hypothesis"
+    ],
+    "ans": _A1,
+    "exp": "H3 describes the intervention affecting the outcome through a mediating process."
+   },
+   {
+    "q": "If a study focuses on students setting goals, monitoring and adjusting strategies within a given task, which construct fits better?",
+    "opts": [
+     "SDL",
+     "SRL",
+     "Implementation fidelity",
+     "Transfer"
+    ],
+    "ans": _A1,
+    "exp": "SRL is about self-regulation within a given task; SDL is about choosing and planning one's own learning."
+   },
+   {
+    "q": "Checking that each group actually received the teaching as designed is called what?",
+    "opts": [
+     "Transfer",
+     "Implementation fidelity",
+     "Common method variance",
+     "Effect size"
+    ],
+    "ans": _A1,
+    "exp": "Fidelity underpins every hypothesis and can be checked with plans, records and observation."
+   },
+   {
+    "q": "What is the main remedy for common method variance?",
+    "opts": [
+     "Measure every variable with one self-report questionnaire",
+     "Use non-self-report evidence for at least one end of every path",
+     "Add more items",
+     "Administer once at the end"
+    ],
+    "ans": _A1,
+    "exp": "Different sources are the main remedy; timing and psychological separation support it."
+   },
+   {
+    "q": "Even when the teaching method is randomly assigned, what does mediation analysis still need?",
+    "opts": [
+     "No further assumptions",
+     "Stated identification assumptions for the mediated effect",
+     "Correlations only",
+     "Dropping the pre-test"
+    ],
+    "ans": _A1,
+    "exp": "The mediator-outcome link can still be confounded, so identification assumptions are needed (Imai et al., 2010)."
+   },
+   {
+    "q": "What is the current status of the 24 items in Appendix A?",
+    "opts": [
+     "A formal scale with established reliability and validity",
+     "Self-developed pilot items to be checked with cognitive interviews and piloting before formal use",
+     "For corporate training only",
+     "Tested for cross-language invariance"
+    ],
+    "ans": _A1,
+    "exp": "The appendix states that reliability, validity and invariance have not yet been established."
+   }
+  ]
+ }
+};
+
+const Svg = ({ children, size = 20, ...p }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>{children}</svg>
+);
+const IconBookOpen = (p) => <Svg {...p}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></Svg>;
+const IconAlertTriangle = (p) => <Svg {...p}><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></Svg>;
+const IconCheckCircle = (p) => <Svg {...p}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></Svg>;
+const IconGlobe = (p) => <Svg {...p}><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></Svg>;
+const IconChevronRight = (p) => <Svg {...p}><polyline points="9 18 15 12 9 6"/></Svg>;
+const IconChevronUp = (p) => <Svg {...p}><polyline points="18 15 12 9 6 15"/></Svg>;
+const IconMenu = (p) => <Svg {...p}><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></Svg>;
+const IconX = (p) => <Svg {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Svg>;
+const IconMoon = (p) => <Svg {...p}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></Svg>;
+const IconSun = (p) => <Svg {...p}><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></Svg>;
+const IconPlay = (p) => <Svg {...p}><polygon points="5 3 19 12 5 21 5 3"/></Svg>;
+const IconPause = (p) => <Svg {...p}><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></Svg>;
+const IconSquare = (p) => <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="2"/></Svg>;
+const IconArrowRight = (p) => <Svg {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Svg>;
+const IconActivity = (p) => <Svg {...p}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></Svg>;
+const IconCpu = (p) => <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></Svg>;
+const IconTrendingUp = (p) => <Svg {...p}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></Svg>;
+const IconLayers = (p) => <Svg {...p}><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></Svg>;
+const IconFlag = (p) => <Svg {...p}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></Svg>;
+const IconZap = (p) => <Svg {...p}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></Svg>;
+const IconFlask = (p) => <Svg {...p}><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 9V3"/></Svg>;
+const IconZapLab = (p) => <Svg {...p}><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L14 9V3"/><polyline points="12 12 10.5 15.5 13.5 15.5 12 19"/></Svg>;
+const IconHome = (p) => <Svg {...p}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></Svg>;
+
+const C = {
+  pri: 'fill-[#004030] dark:fill-[#D8C3A5]',
+  txt: 'fill-slate-700 dark:fill-slate-200',
+  sub: 'fill-slate-500 dark:fill-slate-400',
+  box: 'fill-[#EEF3EF] dark:fill-slate-700 stroke-[#5E8A78] dark:stroke-slate-500',
+  boxW: 'fill-white dark:fill-slate-800 stroke-[#004030] dark:stroke-[#D8C3A5]',
+  gold: 'fill-[#F3EBDD] dark:fill-[#D8C3A5]/20 stroke-[#D8C3A5]',
+  line: 'stroke-[#004030] dark:stroke-[#D8C3A5]',
+  line2: 'stroke-[#5E8A78] dark:stroke-slate-400',
+  dot: 'fill-[#004030] dark:fill-[#D8C3A5]',
+  dotTxt: 'fill-white dark:fill-[#004030]',
+};
+const Arrow = ({ id }) => (
+  <defs><marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" className={C.dot}/></marker></defs>
+);
+const FigWrap = ({ children, title }) => (
+  <div className="w-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4"
+       onContextMenu={e => { e.preventDefault(); showCopyrightToast(); }}>
+    {title && <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{title}</p>}
+    {children}
+  </div>
+);
+const tx = (lang, zh, en) => lang === 'zh' ? zh : en;
+
+const SvgM1 = ({ lang }) => (
+  <svg viewBox="0 0 720 360" className="w-full h-auto" draggable="false" role="img">
+    <Arrow id="a1"/>
+    <rect x="160" y="12" width="400" height="56" rx="10" className={C.boxW} strokeWidth="1.5"/>
+    <text x="360" y="40" textAnchor="middle" fontSize="20" fontWeight="700" className={C.pri}>Competency = f(K, S, A | {tx(lang,'情境, 任務','context, task')})</text>
+    <text x="360" y="59" textAnchor="middle" fontSize="12" className={C.sub}>{tx(lang,'整合運用，而非加總','Integration, not summation')}</text>
+    {[['K', tx(lang,'知識','Knowledge'), 140], ['S', tx(lang,'技能','Skills'), 360], ['A', tx(lang,'態度','Attitudes'), 580]].map(([L, n, x]) => (
+      <g key={L}>
+        <circle cx={x} cy="128" r="34" className={C.dot}/>
+        <text x={x} y="137" textAnchor="middle" fontSize="26" fontWeight="700" className={C.dotTxt}>{L}</text>
+        <text x={x} y="182" textAnchor="middle" fontSize="14" fontWeight="600" className={C.txt}>{n}</text>
+        <line x1={x} y1="192" x2={x === 360 ? 360 : (x < 360 ? 300 : 420)} y2="246" className={C.line2} strokeWidth="1.5" markerEnd="url(#a1)"/>
+      </g>
+    ))}
+    <rect x="210" y="250" width="300" height="50" rx="10" className={C.box} strokeWidth="1.2"/>
+    <text x="360" y="280" textAnchor="middle" fontSize="15" fontWeight="600" className={C.pri}>{tx(lang,'情境 × 任務 → 表現','Context × task → performance')}</text>
+    <rect x="560" y="236" width="150" height="110" rx="10" className={C.gold} strokeWidth="1.2" strokeDasharray="5 4"/>
+    <text x="635" y="258" textAnchor="middle" fontSize="12" fontWeight="700" className={C.pri}>{tx(lang,'職能脈絡','At work')}</text>
+    <text x="635" y="278" textAnchor="middle" fontSize="12" className={C.txt}>A → Attributes</text>
+    <text x="635" y="298" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'態度＋基礎能力','attitudes + abilities')}</text>
+    <text x="635" y="315" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'＋其他特徵','+ others')}</text>
+    <text x="635" y="334" textAnchor="middle" fontSize="11" className={C.sub}>KSAO</text>
+    <line x1="560" y1="196" x2="600" y2="232" className={C.line2} strokeWidth="1.2" strokeDasharray="4 3"/>
+    <text x="20" y="340" fontSize="11" className={C.sub}>{tx(lang,'判準：是否指明情境與任務，而非持久與否','Criterion: tied to context and task, not durability')}</text>
+  </svg>
+);
+
+const SvgM2 = ({ lang }) => (
+  <svg viewBox="0 0 720 380" className="w-full h-auto" draggable="false" role="img">
+    <polygon points="200,30 260,120 140,120" className={C.boxW} strokeWidth="1.5"/>
+    <polygon points="140,120 260,120 340,360 60,360" className={C.box} strokeWidth="1.2"/>
+    <line x1="20" y1="120" x2="380" y2="120" className="stroke-sky-400" strokeWidth="2" strokeDasharray="6 4"/>
+    <text x="30" y="112" fontSize="11" className="fill-sky-600 dark:fill-sky-300">{tx(lang,'水面','Waterline')}</text>
+    <text x="200" y="88" textAnchor="middle" fontSize="13" fontWeight="700" className={C.pri}>{tx(lang,'知識','Knowledge')}</text>
+    <text x="200" y="106" textAnchor="middle" fontSize="13" fontWeight="700" className={C.pri}>{tx(lang,'技能','Skills')}</text>
+    {[tx(lang,'態度與價值','Attitudes and values'), tx(lang,'自我概念','Self-concept'), tx(lang,'特質','Traits'), tx(lang,'動機','Motives')].map((s, i) => (
+      <text key={i} x="200" y={170 + i * 46} textAnchor="middle" fontSize="13" fontWeight="600" className={C.txt}>{s}</text>
+    ))}
+    <text x="200" y="376" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'愈深層愈難觀察（Spencer & Spencer, 1993）','Deeper means harder to observe (Spencer & Spencer, 1993)')}</text>
+    <rect x="410" y="30" width="290" height="320" rx="12" className={C.boxW} strokeWidth="1.2"/>
+    <text x="555" y="58" textAnchor="middle" fontSize="14" fontWeight="700" className={C.pri}>{tx(lang,'兩種 A 的對照','Two readings of A')}</text>
+    <text x="430" y="92" fontSize="12" fontWeight="700" className={C.txt}>{tx(lang,'教育場域 KSA','Education: KSA')}</text>
+    <text x="430" y="112" fontSize="12" className={C.sub}>K + S + Attitudes</text>
+    <text x="430" y="130" fontSize="11" className={C.sub}>{tx(lang,'歐盟 2018；十二年國教總綱','EU 2018; Taiwan curriculum')}</text>
+    <line x1="430" y1="150" x2="680" y2="150" className="stroke-[#D8C3A5]"/>
+    <text x="430" y="178" fontSize="12" fontWeight="700" className={C.txt}>{tx(lang,'職能場域 KSAO','Workplace: KSAO')}</text>
+    <text x="430" y="198" fontSize="12" className={C.sub}>K + S + Abilities + Others</text>
+    <text x="430" y="216" fontSize="11" className={C.sub}>{tx(lang,'Attributes ＝ 態度＋基礎能力＋其他','Attributes = attitudes + abilities + others')}</text>
+    <line x1="430" y1="236" x2="680" y2="236" className="stroke-[#D8C3A5]"/>
+    <text x="430" y="264" fontSize="12" fontWeight="700" className={C.txt}>{tx(lang,'共通原則','Shared principle')}</text>
+    <text x="430" y="284" fontSize="11" className={C.sub}>{tx(lang,'先界定情境與可接受表現','Define context and acceptable')}</text>
+    <text x="430" y="302" fontSize="11" className={C.sub}>{tx(lang,'再決定要素與證據','performance, then components')}</text>
+    <text x="430" y="320" fontSize="11" className={C.sub}>{tx(lang,'評量以任務與行為證據支持','and evidence')}</text>
+  </svg>
+);
+
+const SvgM3 = ({ lang }) => {
+  const boxes = [[tx(lang,'投入','Inputs'), tx(lang,'先備要素、師資、教材','Prior KSA, staff, materials')], [tx(lang,'活動','Activities'), tx(lang,'研討、實作、回饋','Cases, projects, feedback')], [tx(lang,'直接產出','Outputs'), tx(lang,'任務、報告、紀錄','Tasks, reports, records')]];
+  return (
+    <svg viewBox="0 0 720 300" className="w-full h-auto" draggable="false" role="img">
+      <Arrow id="a3"/>
+      {boxes.map(([a, b], i) => (
+        <g key={i}>
+          <rect x={10 + i * 175} y="20" width="150" height="110" rx="10" className={C.box} strokeWidth="1.2"/>
+          <text x={85 + i * 175} y="62" textAnchor="middle" fontSize="16" fontWeight="700" className={C.pri}>{a}</text>
+          <text x={85 + i * 175} y="92" textAnchor="middle" fontSize="11" className={C.sub}>{b}</text>
+          <line x1={162 + i * 175} y1="75" x2={182 + i * 175} y2="75" className={C.line} strokeWidth="1.8" markerEnd="url(#a3)"/>
+        </g>
+      ))}
+      <rect x="535" y="20" width="175" height="110" rx="10" className={C.boxW} strokeWidth="1.5"/>
+      <text x="622" y="44" textAnchor="middle" fontSize="16" fontWeight="700" className={C.pri}>{tx(lang,'成果','Outcomes')}</text>
+      {[[tx(lang,'近期','Short'), 'L2'], [tx(lang,'中期','Intermediate'), 'L3'], [tx(lang,'長期','Long'), 'L4']].map(([a, b], j) => (
+        <g key={j}>
+          <rect x="547" y={56 + j * 24} width="151" height="20" rx="4" className={C.gold}/>
+          <text x="555" y={70 + j * 24} fontSize="11" className={C.txt}>{a}</text>
+          <text x="690" y={70 + j * 24} textAnchor="end" fontSize="11" fontWeight="700" className={C.pri}>{b}</text>
+        </g>
+      ))}
+      <rect x="10" y="160" width="700" height="44" rx="8" className="fill-transparent stroke-[#D8C3A5]" strokeDasharray="6 4"/>
+      <text x="26" y="187" fontSize="13" fontWeight="700" className={C.pri}>{tx(lang,'假設前提','Assumptions')}</text>
+      <text x="140" y="187" fontSize="12" className={C.txt}>{tx(lang,'先備條件、任務引發目標行為、規準能區辨表現','Prerequisites; tasks elicit target behaviour; rubrics discriminate')}</text>
+      <rect x="10" y="220" width="700" height="44" rx="8" className="fill-transparent stroke-[#D8C3A5]" strokeDasharray="6 4"/>
+      <text x="26" y="247" fontSize="13" fontWeight="700" className={C.pri}>{tx(lang,'外部因素','External factors')}</text>
+      <text x="140" y="247" fontSize="12" className={C.txt}>{tx(lang,'同期課程、學期事件、政策調整：判讀效果時須排除','Other courses, term events, policy changes: rule out when judging effects')}</text>
+      <text x="360" y="290" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'邏輯模型標示預期關係與蒐證位置，不等於因果證明','A logic model marks expected links and evidence points, not causal proof')}</text>
+    </svg>
+  );
+};
+
+const SvgM4 = ({ lang }) => {
+  const steps = [['1', tx(lang,'界定任務與目標','Define goals')], ['2a', tx(lang,'設計任務與規準','Tasks and rubrics')], ['2b', tx(lang,'規劃蒐證與比較','Plan evidence')], ['3', tx(lang,'練習與回饋','Practice, feedback')], ['4', tx(lang,'蒐證與判讀','Interpret')], ['5', tx(lang,'回饋與修正','Revise')]];
+  const cx = 360, cy = 190, R = 140;
+  const pts = steps.map((_, i) => { const a = -Math.PI / 2 + i * (2 * Math.PI / 6); return [cx + R * 1.55 * Math.cos(a), cy + R * Math.sin(a)]; });
+  return (
+    <svg viewBox="0 0 720 380" className="w-full h-auto" draggable="false" role="img">
+      <Arrow id="a4"/>
+      <ellipse cx={cx} cy={cy} rx={R * 1.55} ry={R} className="fill-none stroke-[#D8C3A5]" strokeWidth="1.5" strokeDasharray="6 5"/>
+      <circle cx={cx} cy={cy} r="58" className={C.boxW} strokeWidth="1.5"/>
+      <text x={cx} y={cy - 4} textAnchor="middle" fontSize="14" fontWeight="700" className={C.pri}>{tx(lang,'建構性對齊','Constructive')}</text>
+      <text x={cx} y={cy + 16} textAnchor="middle" fontSize="12" className={C.sub}>{tx(lang,'成果・活動・評量','alignment')}</text>
+      {pts.map(([x, y], i) => (
+        <g key={i}>
+          <rect x={x - 78} y={y - 24} width="156" height="48" rx="10" className={i === 5 ? C.boxW : C.box} strokeWidth="1.2"/>
+          <rect x={x - 70} y={y - 12} width="30" height="24" rx="5" className={C.dot}/>
+          <text x={x - 55} y={y + 5} textAnchor="middle" fontSize="12" fontWeight="700" className={C.dotTxt}>{steps[i][0]}</text>
+          <text x={x - 34} y={y + 5} fontSize="12" fontWeight="600" className={C.txt}>{steps[i][1]}</text>
+        </g>
+      ))}
+      <path d={`M ${pts[3][0] + 78} ${pts[3][1] - 10} q 34 10 0 22`} className="fill-none stroke-[#5E8A78]" strokeWidth="1.4" strokeDasharray="4 3" markerEnd="url(#a4)"/>
+      <text x="20" y="372" fontSize="11" className={C.sub}>{tx(lang,'小回路：步驟 3 修訂再試｜大回路：步驟 5 回到步驟 1 或 2a','Small loop: revise within step 3 | Large loop: step 5 back to step 1 or 2a')}</text>
+    </svg>
+  );
+};
+
+const SvgM5 = ({ lang }) => {
+  const rungs = [[tx(lang,'預期學習成果','Intended outcomes'), tx(lang,'希望做到什麼','What should they do')], [tx(lang,'學習成就','Achievement'), tx(lang,'現在的水準','Current level')], [tx(lang,'觀察到的變化','Observed change'), tx(lang,'兩次測量差','Pre-post difference')], [tx(lang,'學習遷移','Transfer'), tx(lang,'新情境應用','Use in new settings')], [tx(lang,'介入效果','Intervention effect'), tx(lang,'可歸因於介入','Attributable to it')]];
+  return (
+    <svg viewBox="0 0 720 330" className="w-full h-auto" draggable="false" role="img">
+      <Arrow id="a5"/>
+      {rungs.map(([a, b], i) => (
+        <g key={i}>
+          <rect x={10 + i * 142} y={230 - i * 44} width="132" height={60 + i * 44} rx="8" className={i === 4 ? C.gold : C.box} strokeWidth="1.2"/>
+          <text x={76 + i * 142} y={254 - i * 44} textAnchor="middle" fontSize="13" fontWeight="700" className={C.pri}>{a}</text>
+          <text x={76 + i * 142} y={272 - i * 44} textAnchor="middle" fontSize="11" className={C.sub}>{b}</text>
+        </g>
+      ))}
+      <line x1="20" y1="310" x2="700" y2="310" className={C.line} strokeWidth="1.6" markerEnd="url(#a5)"/>
+      <text x="20" y="302" fontSize="11" className={C.sub}>{tx(lang,'描述','Description')}</text>
+      <text x="700" y="302" textAnchor="end" fontSize="11" className={C.sub}>{tx(lang,'因果推論：需比較基準與研究設計','Causal inference: needs comparison and design')}</text>
+      <text x="20" y="40" fontSize="12" fontWeight="700" className={C.pri}>{tx(lang,'愈往上，證據與設計要求愈嚴格','Higher rungs need stricter evidence and design')}</text>
+    </svg>
+  );
+};
+
+const SvgM6 = ({ lang }) => (
+  <svg viewBox="0 0 720 400" className="w-full h-auto" draggable="false" role="img">
+    <Arrow id="a6"/>
+    <rect x="20" y="130" width="180" height="62" rx="10" className={C.box} strokeWidth="1.4"/>
+    <text x="110" y="158" textAnchor="middle" fontSize="15" fontWeight="700" className={C.pri}>{tx(lang,'創新教學','Innovative teaching')}</text>
+    <text x="110" y="178" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'組別＋實施紀錄','Group + fidelity')}</text>
+    <rect x="270" y="20" width="180" height="62" rx="10" className={C.box} strokeWidth="1.4"/>
+    <text x="360" y="48" textAnchor="middle" fontSize="15" fontWeight="700" className={C.pri}>{tx(lang,'自主學習行為','SDL behaviour')}</text>
+    <text x="360" y="68" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'學習紀錄編碼','Coded learning logs')}</text>
+    <rect x="520" y="130" width="180" height="62" rx="10" className={C.box} strokeWidth="1.4"/>
+    <text x="610" y="158" textAnchor="middle" fontSize="15" fontWeight="700" className={C.pri}>{tx(lang,'學習表現','Performance')}</text>
+    <text x="610" y="178" textAnchor="middle" fontSize="11" className={C.sub}>{tx(lang,'獨立表現任務','Independent task')}</text>
+    <line x1="150" y1="128" x2="275" y2="72" className={C.line} strokeWidth="1.8" markerEnd="url(#a6)"/>
+    <text x="196" y="88" fontSize="14" fontWeight="700" className={C.pri}>H1</text>
+    <line x1="445" y1="72" x2="570" y2="128" className={C.line} strokeWidth="1.8" markerEnd="url(#a6)"/>
+    <text x="500" y="88" fontSize="14" fontWeight="700" className={C.pri}>{tx(lang,'H3 中介','H3 mediation')}</text>
+    <line x1="202" y1="161" x2="516" y2="161" className={C.line2} strokeWidth="1.8" markerEnd="url(#a6)"/>
+    <text x="360" y="152" textAnchor="middle" fontSize="13" fontWeight="700" className="fill-[#5E8A78] dark:fill-slate-300">{tx(lang,'H2 直接效果','H2 direct effect')}</text>
+    <line x1="20" y1="260" x2="700" y2="260" className={C.line} strokeWidth="2" markerEnd="url(#a6)"/>
+    {[[tx(lang,'介入前','Pre'), tx(lang,'先備、基準','Baselines')], [tx(lang,'介入期間','During'), tx(lang,'忠實度、紀錄編碼','Fidelity, logs')], [tx(lang,'介入後','Post'), tx(lang,'表現任務、A.1–A.3','Task, A.1–A.3')], [tx(lang,'延後','Delayed'), tx(lang,'學習遷移','Transfer')]].map(([a, b], i) => (
+      <g key={i}>
+        <circle cx={90 + i * 180} cy="260" r="8" className="fill-[#D8C3A5] stroke-[#004030] dark:stroke-[#D8C3A5]" strokeWidth="1.5"/>
+        <text x={90 + i * 180} y="292" textAnchor="middle" fontSize="13" fontWeight="700" className={C.pri}>{a}</text>
+        <text x={90 + i * 180} y="312" textAnchor="middle" fontSize="11" className={C.sub}>{b}</text>
+      </g>
+    ))}
+    <rect x="20" y="336" width="680" height="46" rx="8" className={C.gold}/>
+    <text x="360" y="364" textAnchor="middle" fontSize="12" fontWeight="700" className={C.pri}>{tx(lang,'CMV：每條假說路徑至少一端採非自陳證據','CMV: at least one end of every path is not self-reported')}</text>
+  </svg>
+);
+const SVGS = { 1: SvgM1, 2: SvgM2, 3: SvgM3, 4: SvgM4, 5: SvgM5, 6: SvgM6 };
+
+const FlipCardDeck = ({ terms, t, moduleId, onCardRead }) => {
+  const [groupIdx, setGroupIdx] = useState(0);
+  const [flipped, setFlipped] = useState({});
+  const [readSet, setReadSet] = useState(new Set());
+  const [shownSet, setShownSet] = useState(new Set());
+  const [shuffledOrder, setShuffledOrder] = useState(() => [...Array(terms.length).keys()].sort(() => Math.random() - 0.5));
+  const groupSize = 2;
+  const totalGroups = Math.ceil(terms.length / groupSize);
+  const startIdx = groupIdx * groupSize;
+  const currentCardIndices = shuffledOrder.slice(startIdx, startIdx + groupSize);
+  useEffect(() => {
+    const ns = new Set(shownSet);
+    currentCardIndices.forEach(idx => ns.add(idx));
+    if (ns.size !== shownSet.size) setShownSet(ns);
+  }, [groupIdx, shuffledOrder]);
+  const handleFlip = (origIdx) => {
+    setFlipped(f => ({ ...f, [origIdx]: !f[origIdx] }));
+    if (!readSet.has(origIdx)) {
+      const nr = new Set(readSet); nr.add(origIdx); setReadSet(nr);
+      if (onCardRead) onCardRead(moduleId, nr.size, shownSet.size, terms.length);
+    }
+  };
+  const restart = () => {
+    setShuffledOrder([...Array(terms.length).keys()].sort(() => Math.random() - 0.5));
+    setGroupIdx(0); setFlipped({}); setShownSet(new Set());
+  };
+  const statusText = t.flip_status.replace('{read}', readSet.size).replace('{shown}', shownSet.size).replace('{total}', terms.length);
+  return (
+    <div className="mt-8">
+      <h3 className="text-lg font-bold uppercase tracking-wider text-slate-500 mb-2">{t.key_terms}</h3>
+      <p className="text-sm text-slate-400 mb-4">{statusText}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {currentCardIndices.map((origIdx) => {
+          const term = terms[origIdx];
+          return (
+            <div key={origIdx} className="perspective cursor-pointer h-40" onClick={() => handleFlip(origIdx)}>
+              <div className={`transform-style-3d relative w-full h-full transition-transform duration-500 ${flipped[origIdx] ? 'rotate-y-180' : ''}`}>
+                <div className="backface-hidden absolute inset-0 bg-white dark:bg-slate-800 rounded-xl p-4 flex flex-col items-center justify-center border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <p className="font-serif font-bold text-center text-[#004030] dark:text-[#D8C3A5]">{term.front}</p>
+                  <p className="text-xs text-slate-400 mt-2">{t.flip_prompt}</p>
+                </div>
+                <div className="backface-hidden rotate-y-180 absolute inset-0 bg-[#004030] dark:bg-slate-700 rounded-xl p-4 flex items-center justify-center">
+                  <p className="text-sm text-center text-[#D8C3A5] dark:text-slate-200 leading-relaxed">{term.back}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-3 mt-4">
+        <button onClick={restart} className="px-4 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">{t.flip_retry}</button>
+        <button onClick={() => groupIdx < totalGroups - 1 && setGroupIdx(groupIdx + 1)} disabled={groupIdx >= totalGroups - 1}
+          className="px-4 py-2 text-sm bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold rounded-lg disabled:opacity-40">{t.flip_next}</button>
+      </div>
+    </div>
+  );
+};
+
+const ModuleQuiz = ({ questions, t, moduleId, onQuizSubmit, moduleName }) => {
+  const [selected, setSelected] = useState({});
+  const [submitted, setSubmitted] = useState({});
+  const [groupIdx, setGroupIdx] = useState(0);
+  const groupSize = 2;
+  const [seed, setSeed] = useState(0);
+  const [quizIndices, setQuizIndices] = useState(() => [...Array(questions.length).keys()].sort(() => Math.random() - 0.5));
+  const totalGroups = Math.ceil(quizIndices.length / groupSize);
+  const [shuffledMaps, setShuffledMaps] = useState(() => quizIndices.map(qIdx => [...Array(questions[qIdx].opts.length).keys()].sort(() => Math.random() - 0.5)));
+  const totalAnswered = Object.keys(submitted).reduce((n, g) => n + Math.min(groupSize, quizIndices.length - g * groupSize), 0);
+  const computeCorrect = () => {
+    let c = 0;
+    quizIndices.forEach((qIdx, qi) => {
+      const g = Math.floor(qi / groupSize);
+      if (!submitted[g] || selected[qi] === undefined) return;
+      if (shuffledMaps[qi][selected[qi]] === _d(questions[qIdx].ans)) c++;
+    });
+    return c;
+  };
+  const statusText = t.quiz_status.replace('{correct}', computeCorrect()).replace('{answered}', totalAnswered).replace('{total}', quizIndices.length);
+  const currentStart = groupIdx * groupSize;
+  const currentIndices = quizIndices.slice(currentStart, currentStart + groupSize);
+  const handleGroupSubmit = () => {
+    const allDone = currentIndices.every((_, i) => selected[currentStart + i] !== undefined);
+    if (!allDone) return;
+    const newSub = { ...submitted, [groupIdx]: true };
+    setSubmitted(newSub);
+    const wrongQs = []; let correct = 0, answered = 0;
+    quizIndices.forEach((qIdx, qi) => {
+      const g = Math.floor(qi / groupSize);
+      if (!newSub[g] || selected[qi] === undefined) return;
+      answered++;
+      if (shuffledMaps[qi][selected[qi]] === _d(questions[qIdx].ans)) correct++;
+      else wrongQs.push(qIdx);
+    });
+    onQuizSubmit(moduleId, correct, answered, wrongQs, moduleName);
+  };
+  const retry = () => {
+    const qi = [...Array(questions.length).keys()].sort(() => Math.random() - 0.5);
+    setQuizIndices(qi);
+    setShuffledMaps(qi.map(q => [...Array(questions[q].opts.length).keys()].sort(() => Math.random() - 0.5)));
+    setGroupIdx(0); setSelected({}); setSubmitted({}); setSeed(seed + 1);
+  };
+  return (
+    <div className="mt-8 bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700">
+      <h3 className="text-lg font-bold font-serif text-[#004030] dark:text-[#D8C3A5] mb-2">{t.quiz_title}</h3>
+      <p className="text-sm text-slate-400 mb-6">{statusText}</p>
+      {currentIndices.map((qIdx, localI) => {
+        const qi = currentStart + localI;
+        const q = questions[qIdx];
+        const sMap = shuffledMaps[qi];
+        const isGrpSub = !!submitted[groupIdx];
+        const ok = sMap[selected[qi]] === _d(q.ans);
+        return (
+          <div key={`${seed}-${qIdx}`} className="mb-6">
+            <p className="font-bold mb-3 text-base">{qi + 1}. {q.q}</p>
+            <div className="space-y-2">
+              {sMap.map((origIdx, dIdx) => {
+                const isCorrect = origIdx === _d(q.ans);
+                const isSel = selected[qi] === dIdx;
+                return (
+                  <button key={dIdx} onClick={() => !isGrpSub && setSelected(s => ({ ...s, [qi]: dIdx }))}
+                    className={`w-full text-left px-4 py-3 rounded-lg border transition-all text-sm ${isGrpSub
+                      ? isCorrect ? 'bg-green-100 border-green-500 dark:bg-green-900/30' : isSel ? 'bg-red-100 border-red-400 dark:bg-red-900/30' : 'border-slate-200 dark:border-slate-700'
+                      : isSel ? 'border-[#004030] dark:border-[#D8C3A5] bg-[#004030]/5 dark:bg-[#D8C3A5]/10' : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'}`}>
+                    {q.opts[origIdx]}
+                  </button>
+                );
+              })}
+            </div>
+            {isGrpSub && (
+              <p className={`mt-2 text-sm italic ${ok ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
+                {ok ? `✓ ${t.correct}` : `✗ ${t.incorrect}`} — {t.explanation}{t.colon}{q.exp}
+              </p>
+            )}
+          </div>
+        );
+      })}
+      <div className="flex flex-wrap items-center gap-3">
+        {!submitted[groupIdx]
+          ? <button onClick={handleGroupSubmit} disabled={!currentIndices.every((_, i) => selected[currentStart + i] !== undefined)}
+              className="px-6 py-2 bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold rounded-lg disabled:opacity-40">{t.submit}</button>
+          : <>
+              {groupIdx < totalGroups - 1 && (
+                <button onClick={() => setGroupIdx(groupIdx + 1)} className="px-6 py-2 bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold rounded-lg">{t.quiz_next}</button>
+              )}
+              <button onClick={retry} className="px-6 py-2 border border-[#004030] dark:border-[#D8C3A5] text-[#004030] dark:text-[#D8C3A5] font-bold rounded-lg">{t.quiz_retry}</button>
+            </>}
+      </div>
+    </div>
+  );
+};
+
+const H2 = ({ children, icon, number }) => (
+  <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#004030] dark:text-[#D8C3A5] mb-6 flex items-start gap-3">
+    {icon && <span className="text-2xl mt-1" aria-hidden="true">{icon}</span>}
+    {number !== undefined && <span>{number}.</span>}
+    <span>{children}</span>
+  </h2>
+);
+
+const LinkCard = ({ label, url, desc }) => (
+  <a href={url} target="_blank" rel="noopener noreferrer"
+    className="block bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover:border-[#004030] dark:hover:border-[#D8C3A5] hover:shadow-md transition-all group">
+    <span className="font-bold font-serif text-sm text-[#004030] dark:text-[#D8C3A5] group-hover:underline">{label}</span>
+    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">{desc}</p>
+  </a>
+);
+
+const LabShell = ({ title, desc, children }) => (
+  <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700">
+    <h3 className="text-xl font-serif font-bold text-[#004030] dark:text-[#D8C3A5] mb-1">{title}</h3>
+    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{desc}</p>
+    {children}
+  </div>
+);
+const btnPri = 'px-5 py-2 bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold rounded-lg text-sm disabled:opacity-40';
+const btnSec = 'px-5 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm hover:bg-slate-100 dark:hover:bg-slate-700';
+
+const ClassifyLab = ({ lang, t, meta, cats, items: rawItems }) => {
+  const [items, setItems] = useState(() => [...rawItems].sort(() => Math.random() - 0.5));
+  const [ans, setAns] = useState({});
+  const [checked, setChecked] = useState(false);
+  const score = items.filter((it, i) => ans[i] === it.a).length;
+  return (
+    <LabShell title={meta.title} desc={meta.desc}>
+      <div className="space-y-3">
+        {items.map((it, i) => (
+          <div key={i} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+            <p className="text-sm mb-2">{i + 1}. {it[lang]}</p>
+            <div className="flex flex-wrap gap-2">
+              {cats.map((c, ci) => {
+                const sel = ans[i] === ci;
+                const right = checked && ci === it.a;
+                const wrong = checked && sel && ci !== it.a;
+                return (
+                  <button key={ci} onClick={() => { if (!checked) setAns(a => ({ ...a, [i]: ci })); }}
+                    className={`px-3 py-1.5 rounded-full text-xs border transition-all ${right ? 'bg-green-100 border-green-500 dark:bg-green-900/30' : wrong ? 'bg-red-100 border-red-400 dark:bg-red-900/30' : sel ? 'bg-[#004030] text-white border-[#004030] dark:bg-[#D8C3A5] dark:text-[#004030] dark:border-[#D8C3A5]' : 'border-slate-300 dark:border-slate-600 hover:border-slate-500'}`}>
+                    {c[lang]}
+                  </button>
+                );
+              })}
+            </div>
+            {checked && it.why && <p className={`mt-2 text-xs italic ${ans[i] === it.a ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>{ans[i] === it.a ? '✓' : '✗'} {it.why[lang]}</p>}
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 mt-4">
+        <button className={btnPri} disabled={Object.keys(ans).length < items.length || checked} onClick={() => setChecked(true)}>{t.lab_check}</button>
+        <button className={btnSec} onClick={() => { setAns({}); setChecked(false); setItems([...rawItems].sort(() => Math.random() - 0.5)); }}>{t.lab_reset}</button>
+        {checked && <span className="text-sm font-bold text-[#004030] dark:text-[#D8C3A5]">{t.lab_score.replace('{c}', score).replace('{n}', items.length)}</span>}
+      </div>
+    </LabShell>
+  );
+};
+
+const LAB1 = {
+  cats: [{ zh: '知識 K', en: 'Knowledge' }, { zh: '技能 S', en: 'Skills' }, { zh: '態度 A', en: 'Attitudes' }, { zh: '基礎能力與其他特徵', en: 'Abilities and others' }],
+  items: [
+    { zh: '能說明結構方程模型的適用條件', en: 'Can explain when structural equation modelling is appropriate', a: 0, why: { zh: '能說明原理與適用條件，屬知識。', en: 'Explaining principles and conditions is knowledge.' } },
+    { zh: '能在 30 分鐘內依規準完成一份產業分析', en: 'Can complete an industry analysis to the rubric within 30 minutes', a: 1, why: { zh: '依任務標準熟練做到，屬技能。', en: 'Doing it fluently to standard is a skill.' } },
+    { zh: '重視研究倫理，主動取得受訪者同意', en: 'Values research ethics and seeks informed consent unprompted', a: 2, why: { zh: '對行動的評價與傾向，屬態度。', en: 'An evaluation of and tendency towards an action is an attitude.' } },
+    { zh: '空間視覺化與歸納推理的個別差異', en: 'Individual differences in spatial visualisation and inductive reasoning', a: 3, why: { zh: '相對持久、影響多種任務的基礎能力。', en: 'Relatively enduring abilities affecting many tasks.' } },
+    { zh: '知道 APA 第 7 版的引用規則', en: 'Knows the APA 7th edition citation rules', a: 0, why: { zh: '知道規則是知識；能正確套用才是技能。', en: 'Knowing the rules is knowledge; applying them correctly is a skill.' } },
+    { zh: '能主持跨文化小組討論並達成共識', en: 'Can chair a cross-cultural group discussion and reach consensus', a: 1, why: { zh: '人際技能，需在任務中展現。', en: 'An interpersonal skill shown in a task.' } },
+    { zh: '對同儕回饋抱持開放，願意修改作品', en: 'Is open to peer feedback and willing to revise work', a: 2, why: { zh: '對回饋的評價與行動傾向，屬態度。', en: 'A tendency in how one evaluates and acts on feedback is an attitude.' } },
+    { zh: '成就動機強，偏好挑戰性任務', en: 'Strong achievement motivation and a preference for challenging tasks', a: 3, why: { zh: '動機屬冰山深層的其他個人特徵。', en: 'Motives are other personal characteristics deep in the iceberg.' } },
+  ],
+};
+const LAB2 = {
+  cats: [{ zh: '投入', en: 'Input' }, { zh: '活動', en: 'Activity' }, { zh: '直接產出', en: 'Output' }, { zh: '成果', en: 'Outcome' }, { zh: '假設前提', en: 'Assumption' }, { zh: '外部因素', en: 'External factor' }],
+  items: [
+    { zh: '學生已修過統計學', en: 'Students have taken statistics', a: 0, why: { zh: '先備的知識與技能是投入。', en: 'Prior knowledge and skills are inputs.' } },
+    { zh: '分組進行文獻回顧與研究設計工作坊', en: 'Group literature review and research design workshops', a: 1, why: { zh: '教學安排的過程屬活動。', en: 'Planned teaching processes are activities.' } },
+    { zh: '每組繳交一份研究計畫書', en: 'Each group submits a research proposal', a: 2, why: { zh: '完成並交付的成品是直接產出。', en: 'A completed deliverable is an output.' } },
+    { zh: '期末時學生能依規準寫出可檢驗的研究假說', en: 'By the end, students can write testable hypotheses to the rubric', a: 3, why: { zh: '學習表現的改變是近期成果。', en: 'A change in performance is a short-term outcome.' } },
+    { zh: '一年後在畢業專題中正確選用研究設計', en: 'A year later, students choose appropriate designs in their capstone', a: 3, why: { zh: '後續情境的應用是中期成果（遷移）。', en: 'Later application is an intermediate outcome (transfer).' } },
+    { zh: '評分規準能區辨不同品質的計畫書', en: 'The rubric distinguishes proposals of different quality', a: 4, why: { zh: '邏輯成立所依賴的條件是假設前提。', en: 'A condition the logic relies on is an assumption.' } },
+    { zh: '同一學期學校新增 AI 使用規範', en: 'The university introduces new AI-use rules that semester', a: 5, why: { zh: '方案無法掌控的同時因素是外部因素。', en: 'A concurrent influence outside the programme is an external factor.' } },
+    { zh: '同儕互評與依回饋修訂', en: 'Peer review and revision after feedback', a: 1, why: { zh: '回饋與修訂是過程中的活動。', en: 'Feedback and revision are activities.' } },
+  ],
+};
+const LAB3 = {
+  cats: [{ zh: '介入', en: 'Intervention' }, { zh: '調節變項', en: 'Moderator' }, { zh: '中介變項', en: 'Mediator' }, { zh: '混淆因素', en: 'Confounder' }, { zh: '共同情境', en: 'Shared context' }],
+  items: [
+    { zh: '比較翻轉教室班與講授班的期末表現：「教學方式」是？', en: 'Comparing final performance in a flipped class and a lecture class: what is the teaching method?', a: 0, why: { zh: '研究要檢驗其效果的教學設計即介入。', en: 'The teaching design whose effect is tested is the intervention.' } },
+    { zh: '檢驗翻轉教室對先備知識較低的學生效果是否較大：「先備知識」是？', en: 'Testing whether the flipped class helps students with less prior knowledge more: what is prior knowledge?', a: 1, why: { zh: '回答效果在什麼條件下較強，屬調節。', en: 'It answers under what conditions the effect is stronger: a moderator.' } },
+    { zh: '翻轉教室先提高學生主動找資料的頻率，再提升期末表現：「主動找資料」是？', en: 'The flipped class first increases how often students seek sources, which then raises performance: what is source-seeking?', a: 2, why: { zh: '介入經由此歷程影響成果，屬中介。', en: 'The intervention works through this process: a mediator.' } },
+    { zh: '學生自行選班，高動機者多選翻轉班：「學習動機」是？', en: 'Students choose their class and more motivated ones pick the flipped class: what is motivation?', a: 3, why: { zh: '同時影響分組與成果，屬混淆。', en: 'It affects both assignment and outcome: a confounder.' } },
+    { zh: '全班都採專題導向教學，研究焦點是學生之間自主學習的差異：「專題導向教學」是？', en: 'The whole class uses project-based learning and the study examines differences in SDL between students: what is project-based learning?', a: 4, why: { zh: '全班相同、不被比較，屬共同情境。', en: 'It is the same for everyone and not compared: shared context.' } },
+    { zh: '檢驗教法效果在管理與工程學科是否不同：「學科」是？', en: 'Testing whether the method works differently in management and engineering: what is the discipline?', a: 1, why: { zh: '檢驗效果是否因條件而異，屬調節。', en: 'It tests whether the effect varies by condition: a moderator.' } },
+  ],
+};
+
+const CmvLab = ({ lang, t, meta }) => {
+  const OPT = {
+    T: [{ zh: '組別與實施紀錄', en: 'Group and implementation records', self: false }, { zh: 'A.1 學生回溯自評', en: 'A.1 student retrospective self-report', self: true }],
+    S: [{ zh: '學習紀錄依規準編碼', en: 'Learning logs coded with criteria', self: false }, { zh: 'A.2 自主學習行為自評', en: 'A.2 SDL behaviour self-report', self: true }, { zh: 'SDLI 自評', en: 'SDLI self-rating', self: true }],
+    P: [{ zh: '獨立表現任務＋評分規準', en: 'Independent task with rubric', self: false }, { zh: 'A.3 知覺學習表現', en: 'A.3 perceived learning performance', self: true }],
+  };
+  const LBL = { T: { zh: '創新教學', en: 'Innovative teaching' }, S: { zh: '自主學習', en: 'Self-directed learning' }, P: { zh: '學習表現', en: 'Learning performance' } };
+  const [pick, setPick] = useState({ T: 1, S: 1, P: 1 });
+  const paths = [['H1', 'T', 'S'], ['H2', 'T', 'P'], [tx(lang, 'H3 後段', 'H3 second leg'), 'S', 'P']];
+  const allPass = paths.every(([, a, b]) => !(OPT[a][pick[a]].self && OPT[b][pick[b]].self));
+  return (
+    <LabShell title={meta.title} desc={meta.desc}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {['T', 'S', 'P'].map(k => (
+          <div key={k} className="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+            <p className="text-sm font-bold text-[#004030] dark:text-[#D8C3A5] mb-2">{LBL[k][lang]}</p>
+            {OPT[k].map((o, i) => (
+              <label key={i} className="flex items-start gap-2 text-sm py-1 cursor-pointer">
+                <input type="radio" name={`cmv-${k}`} checked={pick[k] === i} onChange={() => setPick(p => ({ ...p, [k]: i }))} className="mt-1 accent-[#004030]"/>
+                <span>{o[lang]} <span className={`text-xs ${o.self ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>{o.self ? tx(lang, '（自陳）', '(self-report)') : tx(lang, '（非自陳）', '(not self-report)')}</span></span>
+              </label>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 space-y-2">
+        {paths.map(([h, a, b]) => {
+          const bad = OPT[a][pick[a]].self && OPT[b][pick[b]].self;
+          return (
+            <div key={h} className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm ${bad ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300' : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'}`}>
+              <span className="font-bold">{h}</span>
+              <span>{LBL[a][lang]} → {LBL[b][lang]}</span>
+              <span className="ml-auto">{bad ? tx(lang, '⚠ 兩端皆自陳：有 CMV 風險', '⚠ Both ends self-report: CMV risk') : tx(lang, '✓ 至少一端非自陳', '✓ At least one end not self-report')}</span>
+            </div>
+          );
+        })}
+      </div>
+      <p className={`mt-3 text-sm font-bold ${allPass ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+        {allPass ? tx(lang, '這組配置符合「每條路徑至少一端非自陳」的原則。', 'This set-up meets the rule that every path has at least one non-self-report end.') : tx(lang, '請調整來源，讓每條路徑至少一端採非自陳證據。', 'Adjust the sources so every path has at least one non-self-report end.')}
+      </p>
+    </LabShell>
+  );
+};
+
+function App() {
+  const LS_KEY = 'KSA_SPA_analytics';
+  const LS_STU = 'KSA_SPA_student';
+  const LS_VER = 'KSA_SPA_version';
+  const loadLS = (key, fb) => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+  const emptyAnalytics = () => ({ time: Array(TOTAL).fill(0), clicks: Array(TOTAL).fill(0), quizCorrect: Array(TOTAL).fill(0), quizTotal: Array(TOTAL).fill(0), cardsRead: Array(TOTAL).fill(0), cardsTotal: Array(TOTAL).fill(0), visited: Array(TOTAL).fill(false), wrongTopics: {} });
+  const [lang, setLang] = useState('en');
+  const [isDark, setIsDark] = useState(true);
+  const [module, setModule] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [ttsState, setTtsState] = useState('idle');
+  const [studentInfo, setStudentInfo] = useState(() => loadLS(LS_STU, { group: '', dept: '', id: '', nameEn: '', nameZh: '' }));
+  const [analytics, setAnalytics] = useState(() => {
+    const a = loadLS(LS_KEY, null);
+    if (!a || !Array.isArray(a.time) || a.time.length !== TOTAL) return emptyAnalytics();
+    return { ...emptyAnalytics(), ...a };
+  });
+  const menuRef = useRef(null);
+  const t = dict[lang];
+
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(LS_VER);
+      if (v && v !== APP_VER && localStorage.getItem(LS_KEY)) {
+        if (window.confirm(`${dict.zh.analytics_refresh_prompt}\n${dict.en.analytics_refresh_prompt}`)) {
+          localStorage.removeItem(LS_KEY); setAnalytics(emptyAnalytics());
+        }
+      }
+      localStorage.setItem(LS_VER, APP_VER);
+    } catch {}
+  }, []);
+  useEffect(() => { document.documentElement.classList.toggle('dark', isDark); }, [isDark]);
+  useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en-GB'; }, [lang]);
+  useEffect(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(analytics)); } catch {} }, [analytics]);
+  useEffect(() => { try { localStorage.setItem(LS_STU, JSON.stringify(studentInfo)); } catch {} }, [studentInfo]);
+  useEffect(() => {
+    setAnalytics(a => { const v = [...a.visited]; v[module] = true; return { ...a, visited: v }; });
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      setAnalytics(a => { const tm = [...a.time]; tm[module] += 1; return { ...a, time: tm }; });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [module]);
+  useEffect(() => {
+    const h = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    document.addEventListener('mousedown', h); document.addEventListener('touchstart', h);
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
+  }, []);
+  useEffect(() => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); setTtsState('idle'); } }, [module, lang]);
+
+  const handleQuizSubmit = (mid, correct, total, wrongQs) => {
+    setAnalytics(a => {
+      const qc = [...a.quizCorrect], qt = [...a.quizTotal];
+      qc[mid] = correct; qt[mid] = total;
+      const wt = { ...a.wrongTopics }; wt[mid] = wrongQs || [];
+      return { ...a, quizCorrect: qc, quizTotal: qt, wrongTopics: wt };
+    });
+  };
+  const handleCardRead = (mid, readCount, shownCount, totalCount) => {
+    setAnalytics(a => { const cr = [...a.cardsRead], ct = [...a.cardsTotal]; cr[mid] = readCount; ct[mid] = totalCount; return { ...a, cardsRead: cr, cardsTotal: ct }; });
+  };
+  const addClick = () => setAnalytics(a => { const c = [...a.clicks]; c[module] += 1; return { ...a, clicks: c }; });
+  const go = (m) => { setModule(m); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  const ICONS = ['🧭', '🧩', '🧊', '🔗', '🔄', '📏', '🔬', '⚗️', '🌐', '📊'];
+  const modulesList = [...Array(TOTAL).keys()].map(i => {
+    let nav, title;
+    if (i === 0) { nav = t.m0_nav; title = t.m0_title; }
+    else if (i <= NUM_LEARN) { nav = t[`m${i}_nav`]; title = t[`m${i}_title`]; }
+    else if (i === IDX_LAB) { nav = t.mlab_nav; title = t.mlab_title; }
+    else if (i === IDX_RES) { nav = t.mres_nav; title = t.mres_title; }
+    else { nav = t.mana_nav; title = t.analytics_title; }
+    return { id: i, num: i, icon: ICONS[i], nav, title };
+  });
+  const SideIcon = ({ i }) => i === IDX_LAB ? <IconZapLab size={16}/> : i === IDX_RES ? <IconGlobe size={16}/> : i === IDX_ANA ? <IconActivity size={16}/> : <span aria-hidden="true">{ICONS[i]}</span>;
+
+  const handleTTS = (action) => {
+    if (!('speechSynthesis' in window)) return;
+    if (action === 'stop') { speechSynthesis.cancel(); setTtsState('idle'); return; }
+    if (action === 'pause') { speechSynthesis.pause(); setTtsState('paused'); return; }
+    if (ttsState === 'paused') { speechSynthesis.resume(); setTtsState('playing'); return; }
+    speechSynthesis.cancel();
+    const sep = lang === 'zh' ? '。 ' : '. ';
+    let texts = [];
+    if (module === 0) {
+      texts = [t.title, t.subtitle, t.m0_title, t.m0_intro, t.m0_why, t.m0_why_desc, ...t.m0_stats.map(s => `${s.label}: ${s.val}`), ...t.m0_modules.map(m => `${m.title}. ${m.desc}`)];
+    } else if (module <= NUM_LEARN) {
+      const mk = `m${module}`;
+      texts = [t[`${mk}_title`], t.overview_label, t[`${mk}_overview`], t.highlights_label, ...t[`${mk}_highlights`], t.deep_dive_label, ...[1, 2, 3, 4, 5].map(n => t[`${mk}_p${n}`]).filter(Boolean), t.key_terms, ...t[`${mk}_terms`].flatMap(tm => [tm.front, tm.back]), t.wrapup_label, t[`${mk}_wrapup`]];
+    } else if (module === IDX_LAB) {
+      texts = [t.mlab_title, t.mlab_desc, ...t.mlab_labs.map(l => `${l.title}. ${l.desc}`)];
+    } else if (module === IDX_RES) {
+      texts = [t.mres_title, t.mres_desc, ...t.mres_groups.flatMap(g => [g.title, ...g.links.map(l => `${l.label}. ${l.desc}`)])];
+    } else {
+      const tc = analytics.quizCorrect.reduce((a, b) => a + b, 0), ta = analytics.quizTotal.reduce((a, b) => a + b, 0);
+      const oa = ta > 0 ? Math.round(tc / ta * 100) : 0;
+      const wk = [];
+      for (let i = 1; i <= NUM_LEARN; i++) if (analytics.quizTotal[i] > 0) { const a = Math.round(analytics.quizCorrect[i] / analytics.quizTotal[i] * 100); if (a < 75) wk.push({ name: modulesList[i].title, acc: a }); }
+      wk.sort((a, b) => a.acc - b.acc);
+      texts = [t.analytics_title, t.analytics_desc, `${t.analytics_total_time}: ${analytics.time.reduce((a, b) => a + b, 0)}${t.analytics_sec}`, `${t.analytics_total_clicks}: ${analytics.clicks.reduce((a, b) => a + b, 0)}${t.analytics_times}`, `${t.analytics_overall_acc}: ${oa}%`];
+      if (wk.length) { texts.push(t.analytics_wp_tts_intro); wk.forEach(w => texts.push(t.analytics_wp_tts_module.replace('{name}', w.name).replace('{acc}', w.acc))); }
+      else if (ta > 0) texts.push(t.analytics_wp_tts_allpass);
+    }
+    const strip = s => String(s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/→/g, lang === 'zh' ? '到' : 'to').replace(/[＝=]/g, lang === 'zh' ? '等於' : 'equals').replace(/[｜|]/g, ', ');
+    texts = texts.filter(Boolean).map(strip);
+    const utt = new SpeechSynthesisUtterance(texts.join(sep));
+    utt.rate = 0.95;
+    const voices = speechSynthesis.getVoices();
+    if (lang === 'zh') {
+      const v = voices.find(v => v.lang === 'zh-TW' && v.name.includes('Yating')) || voices.find(v => v.lang === 'zh-TW') || voices.find(v => v.lang.startsWith('zh'));
+      if (v) utt.voice = v; utt.lang = 'zh-TW';
+    } else {
+      const v = voices.find(v => v.lang === 'en-GB' && (v.name.includes('Male') || v.name.includes('Daniel'))) || voices.find(v => v.lang === 'en-GB') || voices.find(v => v.lang.startsWith('en'));
+      if (v) utt.voice = v; utt.lang = 'en-GB';
+    }
+    utt.onend = () => setTtsState('idle'); utt.onerror = () => setTtsState('idle');
+    speechSynthesis.speak(utt); setTtsState('playing');
+  };
+
+  const qText = (mid, q) => typeof q === 'number' ? ((t[`m${mid}_q`] || [])[q] || {}).q || '' : String(q);
+  const label = (s) => <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">{s}</h3>;
+
+  const renderM0 = () => (
+    <div className="space-y-8 animate-fade-in">
+      <div className="rounded-2xl bg-[#004030] dark:bg-slate-800 text-white p-6 sm:p-10 border border-[#D8C3A5]/30">
+        <p className="text-[#D8C3A5] font-serif font-black tracking-widest text-sm mb-3">{t.brand}</p>
+        <h1 className="text-2xl sm:text-4xl md:text-5xl font-serif font-black leading-tight mb-3">{t.title}</h1>
+        <p className="text-[#D8C3A5] text-base sm:text-lg mb-6">{t.subtitle}</p>
+        <div className="inline-block rounded-xl bg-white/10 px-4 py-3 font-serif text-lg sm:text-2xl">Competency = f(K, S, A | {lang === 'zh' ? '情境, 任務' : 'context, task'})</div>
+        <p className="text-xs text-[#D8C3A5]/80 mt-2">{t.m0_formula_note}</p>
+      </div>
+      <H2 icon={ICONS[0]} number={0}>{t.m0_title}</H2>
+      <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">{t.m0_intro}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {t.m0_stats.map((s, i) => (
+          <div key={i} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 text-center">
+            <p className="text-3xl font-serif font-black text-[#004030] dark:text-[#D8C3A5]">{s.val}</p>
+            <p className="text-xs text-slate-500 mt-1">{s.label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="bg-[#004030]/5 dark:bg-[#D8C3A5]/5 rounded-xl p-5 border-l-4 border-[#D8C3A5]">
+        <h3 className="font-serif font-bold text-xl text-[#004030] dark:text-[#D8C3A5] mb-2">{t.m0_why}</h3>
+        <p className="leading-relaxed text-slate-700 dark:text-slate-300">{t.m0_why_desc}</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {t.m0_modules.map((m, i) => (
+          <button key={i} onClick={() => go(i + 1)} className="text-left bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover:border-[#004030] dark:hover:border-[#D8C3A5] transition-all flex items-start gap-3">
+            <span className="text-2xl" aria-hidden="true">{ICONS[i + 1]}</span>
+            <span><span className="block text-xs font-bold text-slate-400">{m.num}</span><span className="block font-serif font-bold text-[#004030] dark:text-[#D8C3A5]">{m.title}</span><span className="block text-sm text-slate-500 dark:text-slate-400">{m.desc}</span></span>
+          </button>
+        ))}
+      </div>
+      <button onClick={() => go(1)} className="px-8 py-3 bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold rounded-xl">{t.m0_start}</button>
+    </div>
+  );
+
+  const renderLearn = () => {
+    const mk = `m${module}`; const Fig = SVGS[module];
+    return (
+      <div className="space-y-6 text-lg leading-relaxed text-slate-700 dark:text-slate-300 animate-fade-in">
+        <H2 icon={ICONS[module]} number={module}>{t[`${mk}_title`]}</H2>
+        <div className="bg-[#004030]/5 dark:bg-[#D8C3A5]/5 rounded-xl p-5 border-l-4 border-[#D8C3A5]">{label(t.overview_label)}<p>{t[`${mk}_overview`]}</p></div>
+        <div>{label(t.highlights_label)}
+          <div className="flex flex-wrap gap-2">{t[`${mk}_highlights`].map((h, i) => <span key={i} className="px-3 py-1 bg-[#004030]/10 dark:bg-[#D8C3A5]/10 text-[#004030] dark:text-[#D8C3A5] rounded-full text-sm font-medium">{h}</span>)}</div>
+        </div>
+        <div className="space-y-4">{label(t.deep_dive_label)}
+          <p>{t[`${mk}_p1`]}</p>
+          <p className="p-4 bg-slate-100 dark:bg-slate-800 rounded-lg italic font-serif">{t[`${mk}_p2`]}</p>
+          <p>{t[`${mk}_p3`]}</p>
+          {t[`${mk}_p4`] && <p>{t[`${mk}_p4`]}</p>}
+        </div>
+        <FigWrap title={t.figure_label}><Fig lang={lang}/></FigWrap>
+        <FlipCardDeck key={`cards-${module}-${lang}`} terms={t[`${mk}_terms`]} t={t} moduleId={module} onCardRead={handleCardRead}/>
+        <div className="bg-slate-100 dark:bg-slate-800 rounded-xl p-5">{label(t.wrapup_label)}<p className="italic">{t[`${mk}_wrapup`]}</p></div>
+        <ModuleQuiz key={`quiz-${module}`} questions={t[`${mk}_q`]} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} moduleName={t[`${mk}_title`]}/>
+      </div>
+    );
+  };
+
+  const renderLab = () => (
+    <div className="space-y-6 animate-fade-in">
+      <H2 icon={ICONS[IDX_LAB]} number={IDX_LAB}>{t.mlab_title}</H2>
+      <p className="text-lg text-slate-700 dark:text-slate-300">{t.mlab_desc}</p>
+      <ClassifyLab lang={lang} t={t} meta={t.mlab_labs[0]} cats={LAB1.cats} items={LAB1.items}/>
+      <ClassifyLab lang={lang} t={t} meta={t.mlab_labs[1]} cats={LAB2.cats} items={LAB2.items}/>
+      <ClassifyLab lang={lang} t={t} meta={t.mlab_labs[2]} cats={LAB3.cats} items={LAB3.items}/>
+      <CmvLab lang={lang} t={t} meta={t.mlab_labs[3]}/>
+    </div>
+  );
+
+  const renderRes = () => (
+    <div className="space-y-6 animate-fade-in">
+      <H2 icon={ICONS[IDX_RES]} number={IDX_RES}>{t.mres_title}</H2>
+      <p className="text-lg text-slate-700 dark:text-slate-300">{t.mres_desc}</p>
+      {t.mres_groups.map((g, i) => (
+        <div key={i}>
+          <h3 className="font-serif font-bold text-lg text-[#004030] dark:text-[#D8C3A5] mb-3">{g.title}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{g.links.map((l, j) => <LinkCard key={j} {...l}/>)}</div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderAna = () => {
+    const sum = arr => arr.reduce((a, b) => a + b, 0);
+    const learnIdx = [...Array(NUM_LEARN).keys()].map(i => i + 1);
+    const tc = sum(analytics.quizCorrect), ta = sum(analytics.quizTotal);
+    const oa = ta > 0 ? Math.round(tc / ta * 100) : 0;
+    const cr = sum(analytics.cardsRead), ctot = learnIdx.reduce((a, i) => a + t[`m${i}_terms`].length, 0);
+    const cu = ctot > 0 ? Math.round(cr / ctot * 100) : 0;
+    const weak = learnIdx.filter(i => analytics.quizTotal[i] > 0 && analytics.quizCorrect[i] / analytics.quizTotal[i] < 0.75).sort((a, b) => analytics.quizCorrect[a] / analytics.quizTotal[a] - analytics.quizCorrect[b] / analytics.quizTotal[b]);
+    const visitedN = learnIdx.filter(i => analytics.visited[i]).length;
+    const ready = studentInfo.group && studentInfo.dept && studentInfo.id && studentInfo.nameEn && studentInfo.nameZh;
+    const exportCSV = () => {
+      if (!ready) return;
+      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const head = ['Group', 'Dept', 'Student ID', 'Name (EN)', 'Name (ZH)', 'Module', 'Time (s)', 'Clicks', 'Visited', 'Quiz Correct', 'Quiz Answered', 'Quiz Total', 'Accuracy (%)', 'Cards Read', 'Cards Total', 'Wrong Questions'];
+      const rows = modulesList.map(m => {
+        const i = m.id; const qn = i >= 1 && i <= NUM_LEARN ? t[`m${i}_q`].length : '';
+        const cardsTot = i >= 1 && i <= NUM_LEARN ? t[`m${i}_terms`].length : '';
+        const acc = analytics.quizTotal[i] > 0 ? Math.round(analytics.quizCorrect[i] / analytics.quizTotal[i] * 100) : '';
+        return [studentInfo.group, studentInfo.dept, studentInfo.id, studentInfo.nameEn, studentInfo.nameZh, m.nav, analytics.time[i], analytics.clicks[i], analytics.visited[i] ? 'Y' : 'N', analytics.quizCorrect[i], analytics.quizTotal[i], qn, acc, analytics.cardsRead[i], cardsTot, (analytics.wrongTopics[i] || []).map(q => qText(i, q)).join(' | ')].map(esc).join(',');
+      });
+      const csv = '﻿' + head.map(esc).join(',') + '\n' + rows.join('\n');
+      const d = new Date(); const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const fname = `${dict.zh.brand} ${dict.zh.title}_${studentInfo.nameEn} ${studentInfo.nameZh}_${ymd}.csv`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const clearAll = () => {
+      if (!window.confirm(t.analytics_wp_clear_confirm)) return;
+      try { localStorage.removeItem(LS_KEY); } catch {}
+      setAnalytics(emptyAnalytics());
+    };
+    const inp = 'w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm';
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <H2 icon={ICONS[IDX_ANA]} number={IDX_ANA}>{t.analytics_title}</H2>
+        <p className="text-lg text-slate-700 dark:text-slate-300">{t.analytics_desc}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm text-green-600 dark:text-green-400">{t.analytics_wp_saved}</span>
+          <button onClick={clearAll} className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-bold">{t.analytics_wp_clear}</button>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[[t.analytics_total_time, `${sum(analytics.time)}${t.analytics_sec}`], [t.analytics_total_clicks, `${sum(analytics.clicks)}${t.analytics_times}`], [t.analytics_overall_acc, ta > 0 ? `${oa}%` : '—'], [t.analytics_card_usage, `${cu}%`]].map(([a, b], i) => (
+            <div key={i} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+              <p className="text-xs text-slate-500">{a}</p><p className="text-2xl font-serif font-black text-[#004030] dark:text-[#D8C3A5] mt-1">{b}</p>
+            </div>
+          ))}
+        </div>
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700">
+          <h3 className="font-serif font-bold text-lg text-[#004030] dark:text-[#D8C3A5] mb-3">{t.analytics_progress_title}</h3>
+          <div className="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-4"><div className="h-full bg-[#004030] dark:bg-[#D8C3A5]" style={{ width: `${Math.round(visitedN / NUM_LEARN * 100)}%` }}></div></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {learnIdx.map(i => (
+              <button key={i} onClick={() => go(i)} className="text-left rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 hover:border-[#004030] dark:hover:border-[#D8C3A5]">
+                <span className="block text-sm font-bold truncate">{ICONS[i]} {modulesList[i].nav}</span>
+                <span className="text-xs text-slate-500">{analytics.visited[i] ? `✓ ${t.analytics_progress_visited}` : t.analytics_progress_not_visited}{analytics.quizTotal[i] > 0 ? ` · ${t.analytics_progress_quiz_done}` : ''}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700">
+          <h3 className="font-serif font-bold text-lg text-[#004030] dark:text-[#D8C3A5] mb-3">{t.analytics_wp_title}</h3>
+          {ta === 0 ? <p className="text-sm text-slate-500">{t.analytics_wp_none}</p>
+            : weak.length === 0 ? <p className="text-sm text-green-600 dark:text-green-400">{t.analytics_wp_allpass}</p>
+            : weak.map(i => (
+              <div key={i} className="mb-3 rounded-lg bg-red-50 dark:bg-red-900/20 p-3">
+                <p className="font-bold text-sm text-red-700 dark:text-red-300">{modulesList[i].title} — {Math.round(analytics.quizCorrect[i] / analytics.quizTotal[i] * 100)}%</p>
+                {(analytics.wrongTopics[i] || []).length > 0 && <><p className="text-xs text-slate-500 mt-1">{t.analytics_wp_incorrect}</p><ul className="list-disc ml-5 text-xs text-slate-600 dark:text-slate-300">{analytics.wrongTopics[i].map((q, k) => <li key={k}>{qText(i, q)}</li>)}</ul></>}
+                <button onClick={() => go(i)} className="text-xs font-bold text-[#004030] dark:text-[#D8C3A5] mt-1">{t.analytics_wp_goto}</button>
+              </div>
+            ))}
+        </div>
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700 overflow-x-auto">
+          <h3 className="font-serif font-bold text-lg text-[#004030] dark:text-[#D8C3A5] mb-3">{t.analytics_detail_title}</h3>
+          <table className="w-full text-sm min-w-[560px]">
+            <thead><tr className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-700"><th className="py-2 pr-2">{t.analytics_module}</th><th className="py-2 pr-2">{t.analytics_time}</th><th className="py-2 pr-2">{t.analytics_clicks}</th><th className="py-2 pr-2">{t.analytics_cards_read_total}</th><th className="py-2">{t.analytics_correct_ans_total}</th></tr></thead>
+            <tbody>
+              {modulesList.map(m => {
+                const i = m.id; const learn = i >= 1 && i <= NUM_LEARN;
+                return (
+                  <tr key={i} className="border-b border-slate-100 dark:border-slate-700/60">
+                    <td className="py-2 pr-2">{m.nav}</td>
+                    <td className="py-2 pr-2">{analytics.time[i]}{t.analytics_sec}</td>
+                    <td className="py-2 pr-2">{analytics.clicks[i]}</td>
+                    <td className="py-2 pr-2">{learn ? `${analytics.cardsRead[i]} / ${t[`m${i}_terms`].length}` : '—'}</td>
+                    <td className="py-2">{learn ? (analytics.quizTotal[i] > 0 ? `${analytics.quizCorrect[i]} / ${analytics.quizTotal[i]} / ${t[`m${i}_q`].length}` : t.analytics_no_data) : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-700">
+          <h3 className="font-serif font-bold text-lg text-[#004030] dark:text-[#D8C3A5] mb-3">{t.analytics_form_title}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-sm">{t.analytics_group}
+              <select className={inp} value={studentInfo.group} onChange={e => setStudentInfo(s => ({ ...s, group: e.target.value }))}>
+                <option value="">{t.analytics_group_select}</option>{t.group_options.map(g => <option key={g} value={g}>{g}</option>)}
+              </select></label>
+            <label className="text-sm">{t.analytics_dept}<input className={inp} placeholder={t.analytics_dept_ph} value={studentInfo.dept} onChange={e => setStudentInfo(s => ({ ...s, dept: sanitizeDept(e.target.value) }))}/></label>
+            <label className="text-sm">{t.analytics_id}<input className={inp} inputMode="numeric" placeholder={t.analytics_id_ph} value={studentInfo.id} onChange={e => setStudentInfo(s => ({ ...s, id: sanitizeStudentId(e.target.value) }))}/></label>
+            <label className="text-sm">{t.analytics_name_en}<input className={inp} placeholder={t.analytics_name_en_ph} value={studentInfo.nameEn} onChange={e => setStudentInfo(s => ({ ...s, nameEn: sanitizeName(e.target.value) }))}/></label>
+            <label className="text-sm">{t.analytics_name_zh}<input className={inp} placeholder={t.analytics_name_zh_ph} value={studentInfo.nameZh} onChange={e => setStudentInfo(s => ({ ...s, nameZh: sanitizeName(e.target.value) }))}/></label>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 mt-4">
+            <button onClick={exportCSV} disabled={!ready} className={btnPri}>{t.analytics_export_csv}</button>
+            {!ready && <span className="text-xs text-amber-600 dark:text-amber-400">{t.analytics_fill_required}</span>}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const body = module === 0 ? renderM0() : module <= NUM_LEARN ? renderLearn() : module === IDX_LAB ? renderLab() : module === IDX_RES ? renderRes() : renderAna();
+
+  return (
+    <div className="min-h-screen flex flex-col pt-16 max-w-[100vw]">
+      <header className="fixed top-0 left-0 right-0 h-16 bg-[#004030] dark:bg-slate-900 text-white z-50 shadow-lg border-b border-[#D8C3A5]/30">
+        <div className="max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+            <div className="relative" ref={menuRef}>
+              <button aria-label={t.nav_modules} onClick={() => setMenuOpen(!menuOpen)} className="p-2 hover:bg-white/10 rounded-lg">{menuOpen ? <IconX/> : <IconMenu/>}</button>
+              {menuOpen && (
+                <div className="absolute top-full left-0 mt-1 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5rem)] overflow-y-auto bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 z-[100] text-slate-700 dark:text-slate-200">
+                  <p className="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400">{t.nav_modules}</p>
+                  {modulesList.map(m => (
+                    <button key={m.id} onClick={() => go(m.id)} className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-left hover:bg-slate-100 dark:hover:bg-slate-700 ${module === m.id ? 'bg-[#004030]/10 dark:bg-[#D8C3A5]/10 font-bold text-[#004030] dark:text-[#D8C3A5]' : ''}`}>
+                      <span aria-hidden="true">{m.icon}</span><span className="truncate">{m.nav}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button aria-label={t.nav_home} onClick={() => go(0)} className="p-2 hover:bg-white/10 rounded-lg"><IconHome size={18}/></button>
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2 min-w-0">
+              <span className="font-serif font-black text-[#D8C3A5] text-lg tracking-widest">{t.brand}</span>
+              <span className="hidden sm:inline font-serif font-bold text-sm md:text-base truncate max-w-[40vw] lg:max-w-none">{t.title}</span>
+            </button>
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button aria-label={t.audio_read} title={t.audio_read} onClick={() => handleTTS(ttsState === 'playing' ? 'pause' : 'play')} className="p-2 hover:bg-white/10 rounded-lg">{ttsState === 'playing' ? <IconPause size={18}/> : <IconPlay size={18}/>}</button>
+            {ttsState !== 'idle' && <button aria-label={t.audio_stop} onClick={() => handleTTS('stop')} className="p-2 hover:bg-white/10 rounded-lg"><IconSquare size={16}/></button>}
+            <button onClick={() => setLang(lang === 'en' ? 'zh' : 'en')} className="px-2 sm:px-3 py-1.5 rounded-lg border border-[#D8C3A5]/50 text-[#D8C3A5] text-xs sm:text-sm font-bold hover:bg-white/10">{lang === 'en' ? '中文' : 'EN'}</button>
+            <button aria-label="Theme" onClick={() => setIsDark(!isDark)} className="p-2 hover:bg-white/10 rounded-lg">{isDark ? <IconSun size={18}/> : <IconMoon size={18}/>}</button>
+          </div>
+        </div>
+      </header>
+      <div className="flex-1 w-full max-w-7xl mx-auto flex">
+        <aside className="hidden md:block w-64 shrink-0 border-r border-slate-200 dark:border-slate-800">
+          <nav className="sticky top-16 max-h-[calc(100vh-6rem)] overflow-y-auto py-6 px-3 space-y-1">
+            {modulesList.map(m => (
+              <button key={m.id} onClick={() => go(m.id)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left transition-all ${module === m.id ? 'bg-[#004030] text-white dark:bg-[#D8C3A5] dark:text-[#004030] font-bold' : 'hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                <SideIcon i={m.id}/><span className="truncate">{m.nav}</span>
+              </button>
+            ))}
+          </nav>
+        </aside>
+        <main className="flex-1 min-w-0 px-4 sm:px-8 py-8" onClick={addClick}>
+          <div key={`${module}`} className="max-w-4xl mx-auto">
+            {body}
+            <div className="mt-12 flex justify-between items-center pt-8 border-t border-slate-300 dark:border-slate-700">
+              <button onClick={() => go(Math.max(0, module - 1))} disabled={module === 0} className="px-4 py-2 rounded-lg border border-[#004030] dark:border-[#D8C3A5] text-[#004030] dark:text-[#D8C3A5] font-bold text-sm disabled:opacity-0">{t.nav_prev}</button>
+              <button onClick={() => go(Math.min(TOTAL - 1, module + 1))} disabled={module === TOTAL - 1} className="px-4 py-2 rounded-lg bg-[#004030] dark:bg-[#D8C3A5] text-white dark:text-[#004030] font-bold text-sm disabled:opacity-0">{t.nav_next}</button>
+            </div>
+          </div>
+        </main>
+      </div>
+      <footer className="h-8 bg-[#004030] flex items-center justify-between px-3 sm:px-4 shrink-0 gap-2">
+        <span className="text-[#D8C3A5]/60 text-[10px] sm:text-xs truncate">{t.date} · {t.copyright}</span>
+        <span className="text-[#D8C3A5]/60 text-[10px] sm:text-xs flex items-center gap-3 shrink-0">
+          <span>{t.architect_label}&nbsp;<a href={t.architect_url} target="_blank" rel="noopener noreferrer" className="text-[#D8C3A5] hover:text-white underline">{t.architect_name}</a></span>
+          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-[#D8C3A5] hover:text-white font-bold">Top ↑</button>
+        </span>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
